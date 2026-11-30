@@ -1,0 +1,63 @@
+<Window x:Class="Suron.ProjectTracker.Views.DatabaseSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="הגדרות מסד נתונים" Width="680" Height="480" MinWidth="440" MinHeight="360"
+        WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft" ShowInTaskbar="False">
+  <Grid Background="{StaticResource Canvas}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <Border Background="White" Padding="22,18" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+      <StackPanel>
+        <TextBlock Text="הגדרות מסד נתונים" Style="{StaticResource Heading}"/>
+        <TextBlock Text="בחירת קובץ SQLite קיים עבור ההפעלה הבאה" Style="{StaticResource Caption}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+      </StackPanel>
+    </Border>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="20">
+        <Border Style="{StaticResource PanelCard}">
+          <StackPanel>
+            <TextBlock Text="מסד הנתונים שבשימוש כעת" Style="{StaticResource FieldLabel}"/>
+            <TextBlock Text="{Binding CurrentDatabasePath}" FlowDirection="LeftToRight" TextWrapping="Wrap"
+                       Foreground="{StaticResource Muted}" Margin="0,0,0,20" AutomationProperties.Name="נתיב מסד הנתונים הנוכחי"/>
+            <Label Content="נתיב מסד הנתונים בקובץ App.config" Target="{Binding ElementName=DatabasePathBox}" FontWeight="SemiBold" Padding="0,0,0,6"/>
+            <Grid IsEnabled="{Binding CanEdit}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+              </Grid.ColumnDefinitions>
+              <TextBox x:Name="DatabasePathBox" Text="{Binding ConfiguredPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                       FlowDirection="LeftToRight" HorizontalContentAlignment="Left" Margin="0,0,10,0"
+                       AutomationProperties.Name="נתיב מסד הנתונים החדש"/>
+              <Button Grid.Column="1" Content="עיון..." Style="{StaticResource OutlineButton}" Command="{Binding BrowseCommand}"/>
+            </Grid>
+            <TextBlock Text="ניתן להזין נתיב מקומי, נתיב רשת או משתנה סביבה, או לבחור קובץ קיים." Style="{StaticResource Caption}" TextWrapping="Wrap" Margin="0,10,0,0"/>
+          </StackPanel>
+        </Border>
+        <Border Background="{StaticResource WarningBg}" CornerRadius="8" Padding="12" Margin="0,12,0,0">
+          <TextBlock Text="השינוי ייכנס לתוקף לאחר סגירה והפעלה מחדש. קובץ מסד הנתונים הקיים לא יועבר או יועתק."
+                     TextWrapping="Wrap" Foreground="{StaticResource Warning}"/>
+        </Border>
+        <TextBlock Text="בודק את הקובץ ושומר את ההגדרות..." Margin="0,12,0,0" TextWrapping="Wrap"
+                   Visibility="{Binding IsBusy, Converter={StaticResource BoolVisibility}}" Foreground="{StaticResource Accent}"/>
+        <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,10,0,0" AutomationProperties.LiveSetting="Polite">
+          <TextBlock.Style>
+            <Style TargetType="TextBlock">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding ErrorMessage}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </TextBlock.Style>
+        </TextBlock>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Background="White" Padding="16" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+        <Button Content="שמור נתיב" Style="{StaticResource PrimaryButton}" Command="{Binding SaveCommand}" MinWidth="120" Margin="0,0,8,0" IsDefault="True"/>
+        <Button Content="ביטול" Style="{StaticResource SubtleButton}" MinWidth="83" IsCancel="True" IsEnabled="{Binding CanEdit}"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

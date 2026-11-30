@@ -1,0 +1,50 @@
+<Window x:Class="Suron.ProjectTracker.Views.TaskEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Suron.ProjectTracker.Views"
+        Title="משימה" Width="760" Height="670" MinWidth="440" MinHeight="500"
+        WindowStartupLocation="CenterOwner" FlowDirection="RightToLeft"
+        SizeChanged="Editor_SizeChanged">
+  <Grid Background="{StaticResource Canvas}">
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <Border Background="White" Padding="22,18" BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+      <StackPanel>
+        <TextBlock Text="עריכת משימה" Style="{StaticResource Heading}"/>
+        <TextBlock Text="{Binding Code}" Style="{StaticResource Caption}" Margin="0,5,0,0"/>
+      </StackPanel>
+    </Border>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="20">
+        <Border Style="{StaticResource PanelCard}" Margin="0,0,0,14">
+          <StackPanel>
+            <TextBlock Text="פרטי משימה" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16"/>
+            <TextBlock Text="משימה / פעולה לביצוע" Style="{StaticResource FieldLabel}"/>
+            <TextBox Text="{Binding Title,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="76" VerticalContentAlignment="Top" Margin="0,0,0,16"/>
+            <TextBlock Text="פרויקט משויך" Style="{StaticResource FieldLabel}"/>
+            <ComboBox x:Name="ProjectCombo" DisplayMemberPath="Display" Margin="0,0,0,16"/>
+            <UniformGrid x:Name="TaskFields" Columns="2">
+              <StackPanel Margin="0,0,0,16"><TextBlock Text="אחראי" Style="{StaticResource FieldLabel}"/><TextBox Text="{Binding AssignedTo,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+              <StackPanel Margin="0,0,12,16"><TextBlock Text="סטטוס משימה" Style="{StaticResource FieldLabel}"/><ComboBox x:Name="TaskStatusCombo" ItemsSource="{Binding Source={x:Static local:TaskEditorWindow.Statuses}}" SelectedItem="{Binding Status,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock x:Name="LegacyStatusText" Visibility="Collapsed" TextWrapping="Wrap" Style="{StaticResource Caption}" Margin="0,5,0,0"/></StackPanel>
+              <StackPanel Margin="0,0,0,16"><TextBlock Text="עדיפות" Style="{StaticResource FieldLabel}"/><ComboBox ItemsSource="{Binding Source={x:Static local:TaskEditorWindow.Priorities}}" SelectedItem="{Binding Priority,Mode=TwoWay}"/></StackPanel>
+              <StackPanel Margin="0,0,12,16"><TextBlock Text="תאריך פתיחה" Style="{StaticResource FieldLabel}"/><DatePicker SelectedDate="{Binding OpenDate,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+              <StackPanel Margin="0,0,0,16"><TextBlock Text="תאריך יעד / מעקב" Style="{StaticResource FieldLabel}"/><DatePicker SelectedDate="{Binding DueDate,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+            </UniformGrid>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource PanelCard}">
+          <StackPanel>
+            <TextBlock Text="עדכון / הערה אחרונה" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12"/>
+            <TextBox Text="{Binding LastNote,UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" Height="115" VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" Background="White" Padding="16" BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+        <Button Content="שמור משימה" Style="{StaticResource PrimaryButton}" Click="Save_Click" MinWidth="120" Margin="0,0,8,0" IsDefault="True"/>
+        <Button Content="ביטול" Style="{StaticResource SubtleButton}" Click="Cancel_Click" MinWidth="83" IsCancel="True"/>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>דוח פרויקט | SURON</title>
+<style>
+@page {
+  size: A4;
+  margin: 13mm 13mm 15mm;
+  @bottom-left { content: "SURON  /  PROJECT TRACKER"; font: 8pt Arial, sans-serif; color: #64748b; }
+  @bottom-right { content: counter(page) " / " counter(pages); direction: ltr; font: 8pt Arial, sans-serif; color: #64748b; }
+}
+* { box-sizing: border-box; }
+html { color: #172b47; font: 10.5pt/1.48 "Segoe UI", Arial, sans-serif; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+body { margin: 0; }
+.report-page { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+.report-page > thead { display: table-header-group; break-inside: avoid; }
+.report-page > tbody { display: table-row-group; }
+.report-page > thead > tr > td, .report-page > tbody > tr > td { padding: 0; vertical-align: top; }
+/* Keep the repeated header short enough for the browser to repeat it. Full name remains in the report details. */
+.banner h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere; }
+.brand { font-size: 9pt; font-weight: 700; letter-spacing: 1.2px; color: #bfdbfe; }
+.banner { background: #112440; color: #fff; border-right: 4px solid #2563eb; padding: 15px 18px 16px; border-radius: 9px; margin-bottom: 12px; }
+.banner-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.banner-caption { font-size: 10pt; font-weight: 600; color: #bfdbfe; margin: 6px 0 2px; }
+h1 { font-size: 22pt; line-height: 1.22; font-weight: 700; }
+.banner-meta { margin-top: 9px; font-size: 9pt; color: #dbeafe; display: flex; gap: 13px; flex-wrap: wrap; }
+.muted { color: #52647b; }
+.source-note { font-size: 8.8pt; color: #52647b; margin: 0 1px 13px; }
+.summary { display: flex; gap: 8px; margin: 0 0 15px; break-inside: avoid; }
+.metric { flex: 1 1 0; min-width: 0; border: 1px solid #dce6f0; border-radius: 7px; padding: 9px 10px; background: #f4f7fb; }
+.label { display: block; font-size: 8.5pt; color: #52647b; font-weight: 600; margin-bottom: 3px; }
+.metric .value { font-size: 13pt; line-height: 1.3; font-weight: 700; }
+.value { display: block; overflow-wrap: anywhere; unicode-bidi: plaintext; }
+.chip { display: inline-block; max-width: 100%; margin-top: 5px; padding: 2px 7px; border-radius: 4px; font-size: 8.5pt; font-weight: 600; overflow-wrap: anywhere; }
+.neutral { background: #eaf1ff; color: #1d4ed8; }
+.good { background: #dff7e9; color: #147451; }
+.warn { background: #fff2d9; color: #905a11; }
+.bad { background: #fee9eb; color: #ad2936; }
+.inactive { background: #e8edf3; color: #475569; }
+section { margin-top: 14px; }
+.section-title { display: flex; align-items: center; gap: 8px; border-bottom: 1.5px solid #dce6f0; padding: 0 0 6px; margin: 0 0 8px; break-after: avoid; }
+.section-number { direction: ltr; font-weight: 700; font-size: 9pt; color: #2563eb; }
+h2 { font-size: 13pt; font-weight: 700; }
+.section-aside { margin-right: auto; font-size: 8.5pt; color: #52647b; }
+.field-row { display: flex; gap: 13px; break-inside: avoid; }
+.field { flex: 1 1 0; min-width: 0; padding: 5px 0 7px; border-bottom: 1px solid #e1e8f0; }
+.field .value { font-weight: 600; }
+.identifier { direction: ltr; unicode-bidi: isolate; text-align: right; }
+.link-field { margin-top: 5px; }
+.link { display: block; direction: ltr; text-align: right; overflow-wrap: anywhere; white-space: pre-wrap; color: #1d4ed8; }
+.note { background: #f4f7fb; border-right: 3px solid #a9c6ee; padding: 9px 11px; border-radius: 4px; white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; orphans: 2; widows: 2; }
+.entry { padding: 9px 0; border-bottom: 1px solid #e1e8f0; }
+.entry-head { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; break-after: avoid; }
+.entry-head h3 { font-size: 11pt; font-weight: 700; flex: 1; min-width: 0; }
+.entry-code { font-size: 9pt; color: #52647b; direction: ltr; unicode-bidi: isolate; overflow-wrap: anywhere; max-width: 35%; }
+.task-meta { display: flex; flex-wrap: wrap; gap: 5px 14px; margin: 5px 0 7px; break-inside: avoid; }
+.task-meta > span { font-size: 9pt; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.task-meta b { color: #52647b; font-weight: 600; }
+.task-meta .chip { margin: 0; }
+.update-head { display: flex; flex-wrap: wrap; gap: 5px 12px; font-size: 9pt; color: #52647b; margin-bottom: 5px; break-after: avoid; }
+.update-head strong { color: #172b47; overflow-wrap: anywhere; }
+.update-note { white-space: pre-wrap; overflow-wrap: anywhere; unicode-bidi: plaintext; orphans: 2; widows: 2; }
+.empty { font-size: 10pt; color: #52647b; background: #f4f7fb; padding: 10px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<table class="report-page" role="presentation">
+<thead><tr><td>
+<header class="banner">
+  <div class="banner-top"><span class="brand" dir="ltr">SURON / PROJECT TRACKER</span><span class="brand" dir="ltr">{{Code}}</span></div>
+  <p class="banner-caption">דוח פרויקט</p>
+  <h1>{{Title}}</h1>
+  <div class="banner-meta"><span>הופק: <bdi dir="ltr">{{GeneratedAt}}</bdi></span><span>מזהה מערכת: <bdi dir="ltr">{{Id}}</bdi></span></div>
+</header>
+</td></tr></thead>
+<tbody><tr><td>
+<p class="source-note">{{SourceNote}}</p>
+<div class="summary">
+  <div class="metric"><span class="label">סטטוס ייצור</span><span class="value">{{Status}}</span><span class="chip {{ActiveClass}}">{{ActiveLabel}}</span></div>
+  <div class="metric"><span class="label">תאריך אספקה</span><span class="value identifier">{{DeliveryDate}}</span><span class="chip {{DeliveryClass}}">{{DeliveryStatus}}</span></div>
+  <div class="metric"><span class="label">תאריך מעקב</span><span class="value identifier">{{FollowUpDate}}</span><span class="chip {{TrackingClass}}">{{TrackingStatus}}</span></div>
+</div>
+<section>
+  <div class="section-title"><span class="section-number">01</span><h2>פרטי עבודה</h2></div>
+  <div class="field-row"><div class="field"><span class="label">שם פרויקט / עבודה</span><span class="value">{{Name}}</span></div><div class="field"><span class="label">שם לקוח</span><span class="value">{{CustomerName}}</span></div></div>
+  <div class="field-row"><div class="field"><span class="label">מק״ט צורון</span><span class="value identifier">{{SuronPartNumber}}</span></div><div class="field"><span class="label">מק״ט לקוח</span><span class="value identifier">{{CustomerPartNumber}}</span></div></div>
+  <div class="field-row"><div class="field"><span class="label">מספר הזמנת צורון</span><span class="value identifier">{{SuronOrderNumber}}</span></div><div class="field"><span class="label">מספר הזמנת לקוח</span><span class="value identifier">{{CustomerOrderNumber}}</span></div></div>
+  <div class="field-row"><div class="field"><span class="label">כמות</span><span class="value identifier">{{Quantity}}</span></div><div class="field"><span class="label">קוד פרויקט</span><span class="value identifier">{{Code}}</span></div></div>
+  <div class="field link-field"><span class="label">קישור OneNote</span>{{OneNoteLink}}</div>
+</section>
+<section><div class="section-title"><span class="section-number">02</span><h2>עדכון / הערה אחרונה</h2></div><div class="note">{{LastNote}}</div></section>
+<section><div class="section-title"><span class="section-number">03</span><h2>משימות הפרויקט</h2><span class="section-aside">{{TaskSummary}}</span></div>{{Tasks}}</section>
+<section><div class="section-title"><span class="section-number">04</span><h2>היסטוריית עדכונים</h2><span class="section-aside">{{UpdateSummary}}</span></div>{{Updates}}</section>
+</td></tr></tbody>
+</table>
+</body>
+</html>

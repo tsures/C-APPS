@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.37824.6 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Suron.ProjectTracker", "Suron.ProjectTracker.csproj", "{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {B664D5AF-E6DD-48C4-8E3C-EA2247D6D0D8}
+	EndGlobalSection
+EndGlobal

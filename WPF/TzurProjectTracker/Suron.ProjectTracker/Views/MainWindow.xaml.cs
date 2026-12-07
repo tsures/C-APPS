@@ -3,6 +3,8 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Threading;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows.Interop;
 using System.Windows;
 using Suron.ProjectTracker.Infrastructure;
 using System.Windows.Input;
@@ -18,6 +20,7 @@ public partial class MainWindow : Window
     private readonly ProjectRepository _repository;
     private readonly MainViewModel _vm;
     private bool _backupInProgress;
+    private bool _chromePaddingUpdateQueued;
 
     public MainWindow(ProjectRepository repository)
     {
@@ -32,7 +35,14 @@ public partial class MainWindow : Window
         _vm.ImportRequested += ImportExcel;
         _vm.BackupRequested += Backup;
         _vm.DatabaseSettingsRequested += OpenDatabaseSettings;
-        Loaded += (_, _) => UpdateResponsiveLayout();
+        Loaded += (_, _) =>
+        {
+            UpdateResponsiveLayout();
+            QueueChromePaddingUpdate();
+        };
+        StateChanged += (_, _) => QueueChromePaddingUpdate();
+        LocationChanged += (_, _) => QueueChromePaddingUpdate();
+        DpiChanged += (_, _) => QueueChromePaddingUpdate();
         Closing += (_, e) =>
         {
             if (_backupInProgress) e.Cancel = true;
@@ -343,7 +353,115 @@ public partial class MainWindow : Window
         return null;
     }
 
-    private void Window_SizeChanged(object sender, SizeChangedEventArgs e) => UpdateResponsiveLayout();
+    private void ChromeMinimize_Click(object sender, RoutedEventArgs e) => SystemCommands.MinimizeWindow(this);
+
+    private void ChromeMaximizeRestore_Click(object sender, RoutedEventArgs e)
+    {
+        if (WindowState == WindowState.Maximized)
+            SystemCommands.RestoreWindow(this);
+        else
+            SystemCommands.MaximizeWindow(this);
+    }
+
+    private void ChromeClose_Click(object sender, RoutedEventArgs e) => SystemCommands.CloseWindow(this);
+
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateResponsiveLayout();
+        QueueChromePaddingUpdate();
+    }
+
+    private void QueueChromePaddingUpdate()
+    {
+        if (ChromeFrame is null || !IsLoaded || _chromePaddingUpdateQueued)
+            return;
+
+        _chromePaddingUpdateQueued = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            _chromePaddingUpdateQueued = false;
+            if (IsLoaded)
+                UpdateChromePadding();
+        }));
+    }
+
+    private void UpdateChromePadding()
+    {
+        // WindowChrome may extend the maximized client rectangle beyond the visible work area.
+        // Calculate only the clipped insets on the current monitor, in WPF units.
+        // Do not override Windows' native maximize/restore placement.
+        if (WindowState == WindowState.Minimized)
+            return;
+
+        var padding = WindowState == WindowState.Maximized
+            ? GetMaximizedClientInsets()
+            : new Thickness(0);
+
+        if (ChromeFrame.Padding != padding)
+            ChromeFrame.Padding = padding;
+    }
+
+    private Thickness GetMaximizedClientInsets()
+    {
+        var handle = new WindowInteropHelper(this).Handle;
+        var compositionTarget = PresentationSource.FromVisual(this)?.CompositionTarget;
+        if (handle == IntPtr.Zero || compositionTarget is null)
+            return SystemParameters.WindowResizeBorderThickness;
+
+        const uint MonitorDefaultToNearest = 2;
+        var monitor = MonitorFromWindow(handle, MonitorDefaultToNearest);
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info) || !GetClientRect(handle, out var client))
+            return SystemParameters.WindowResizeBorderThickness;
+
+        var topLeft = new NativePoint { X = client.Left, Y = client.Top };
+        var bottomRight = new NativePoint { X = client.Right, Y = client.Bottom };
+        if (!ClientToScreen(handle, ref topLeft) || !ClientToScreen(handle, ref bottomRight))
+            return SystemParameters.WindowResizeBorderThickness;
+
+        var fromDevice = compositionTarget.TransformFromDevice;
+        return new Thickness(
+            Math.Max(0, info.Work.Left - topLeft.X) * fromDevice.M11,
+            Math.Max(0, info.Work.Top - topLeft.Y) * fromDevice.M22,
+            Math.Max(0, bottomRight.X - info.Work.Right) * fromDevice.M11,
+            Math.Max(0, bottomRight.Y - info.Work.Bottom) * fromDevice.M22);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint
+    {
+        public int X, Y;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public NativeRect Monitor;
+        public NativeRect Work;
+        public uint Flags;
+    }
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetClientRect(IntPtr window, out NativeRect rect);
+
+    [DllImport("user32.dll", ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool ClientToScreen(IntPtr window, ref NativePoint point);
 
     private void UpdateResponsiveLayout()
     {

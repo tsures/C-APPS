@@ -3,13 +3,88 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:views="clr-namespace:Suron.ProjectTracker.Views"
-    Title="Suron Project Tracker"
+    xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+    Title="Tzur Project Tracker"
+    ResizeMode="CanResize"
+    WindowStyle="SingleBorderWindow"
+    AllowsTransparency="False"
     Width="1000"
     Height="1000"
     FlowDirection="RightToLeft"
     SizeChanged="Window_SizeChanged"
     WindowStartupLocation="CenterScreen">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome
+            CaptionHeight="38"
+            ResizeBorderThickness="6"
+            GlassFrameThickness="0"
+            CornerRadius="8"
+            UseAeroCaptionButtons="False" />
+    </shell:WindowChrome.WindowChrome>
     <Window.Resources>
+        <Style x:Key="ChromeCaptionButton" TargetType="Button">
+            <Setter Property="Width" Value="46" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,6,2,4" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{StaticResource SidebarText}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="5">
+                            <ContentPresenter
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#304766" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#466087" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="#93C5FD" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.45" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChromeCloseButton" TargetType="Button" BasedOn="{StaticResource ChromeCaptionButton}">
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#C42B3A" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#9C2030" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChromeMaximizeRestoreButton" TargetType="Button" BasedOn="{StaticResource ChromeCaptionButton}">
+            <Setter Property="ToolTip" Value="הגדל חלון" />
+            <Setter Property="AutomationProperties.Name" Value="הגדל חלון" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                    <Setter Property="ToolTip" Value="שחזר גודל חלון" />
+                    <Setter Property="AutomationProperties.Name" Value="שחזר גודל חלון" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <DataTemplate x:Key="ProjectFilterHeader">
             <DockPanel LastChildFill="True">
                 <Button
@@ -54,897 +129,972 @@
             </DockPanel>
         </DataTemplate>
     </Window.Resources>
-    <Grid Background="{StaticResource Canvas}">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="SidebarColumn" Width="230" />
-            <ColumnDefinition Width="*" />
-        </Grid.ColumnDefinitions>
-
-        <Border
-            x:Name="Sidebar"
-            Grid.Column="0"
-            Background="{StaticResource Sidebar}">
-            <DockPanel LastChildFill="True">
-                <Image
-                    MaxWidth="96"
-                    MaxHeight="96"
-                    Margin="22,20,22,24"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    AutomationProperties.Name="Tzur Project Tracker"
-                    DockPanel.Dock="Top"
-                    FlowDirection="LeftToRight"
-                    Source="/Suron.ProjectTracker;component/Assets/zur-project-tracker.png"
-                    Stretch="Uniform"
-                    StretchDirection="DownOnly" />
-                <StackPanel Margin="16,0,16,20" DockPanel.Dock="Bottom">
-                    <Border
-                        Height="1"
-                        Margin="0,0,0,12"
-                        Background="#314563" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        FlowDirection="LeftToRight"
-                        FontSize="11"
-                        Foreground="#A0B4D2"
-                        Text="Local SQLite · v1.0" />
-                </StackPanel>
-                <StackPanel>
-                    <Button
-                        HorizontalContentAlignment="Right"
-                        Command="{Binding NavigateCommand}"
-                        CommandParameter="Dashboard"
-                        Content="▦     סקירה כללית"
-                        Style="{StaticResource NavButton}" />
-                    <Button
-                        HorizontalContentAlignment="Right"
-                        Command="{Binding NavigateCommand}"
-                        CommandParameter="Projects"
-                        Content="▤     פרויקטים ועבודות"
-                        Style="{StaticResource NavButton}" />
-                    <Button
-                        HorizontalContentAlignment="Right"
-                        Command="{Binding DeliveryGanttCommand}"
-                        Content="▥     לוח אספקות (Gantt)"
-                        Style="{StaticResource NavButton}" />
-                    <Button
-                        HorizontalContentAlignment="Right"
-                        Command="{Binding NavigateCommand}"
-                        CommandParameter="Tasks"
-                        Content="☑     משימות שוטפות"
-                        Style="{StaticResource NavButton}" />
-                    <Button
-                        HorizontalContentAlignment="Right"
-                        Command="{Binding NavigateCommand}"
-                        CommandParameter="Activity"
-                        Content="◷     יומן פעילות"
-                        Style="{StaticResource NavButton}" />
-                    <Button
-                        HorizontalContentAlignment="Right"
-                        Command="{Binding DatabaseSettingsCommand}"
-                        Content="⚙     ניהול מסד נתונים"
-                        Style="{StaticResource NavButton}" />
-                </StackPanel>
-            </DockPanel>
-        </Border>
-
-        <Grid Grid.Column="1">
+    <Border x:Name="ChromeFrame" Background="{StaticResource Sidebar}" FlowDirection="LeftToRight">
+        <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="44" />
                 <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-
             <Border
                 Grid.Row="0"
-                Padding="24,17"
-                Background="White"
-                BorderBrush="{StaticResource Border}"
+                Background="{StaticResource Sidebar}"
+                BorderBrush="#314563"
                 BorderThickness="0,0,0,1">
-                <StackPanel>
+                <Grid Margin="12,0,6,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Image
+                            Width="26"
+                            Height="26"
+                            Margin="0,0,10,0"
+                            Source="/Suron.ProjectTracker;component/Assets/zur-project-tracker.png"
+                            Stretch="Uniform" />
+                        <TextBlock
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Foreground="White"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
+                            TextTrimming="CharacterEllipsis" />
+                    </Grid>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button
+                            Style="{StaticResource ChromeCaptionButton}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            AutomationProperties.Name="מזער חלון"
+                            ToolTip="מזער חלון"
+                            Click="ChromeMinimize_Click">
+                            <Path Width="12" Height="12" Stretch="None" Data="M 1,6 L 11,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" />
+                        </Button>
+                        <Button
+                            Style="{StaticResource ChromeMaximizeRestoreButton}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            Click="ChromeMaximizeRestore_Click">
+                            <Path Width="12" Height="12" Stretch="None" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" StrokeLineJoin="Round">
+                                <Path.Style>
+                                    <Style TargetType="Path">
+                                        <Setter Property="Data" Value="M 1,1 H 11 V 11 H 1 Z" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                                <Setter Property="Data" Value="M 4,4 V 1 H 11 V 8 H 8 M 1,4 H 8 V 11 H 1 Z" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Path.Style>
+                            </Path>
+                        </Button>
+                        <Button
+                            Style="{StaticResource ChromeCloseButton}"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                            AutomationProperties.Name="סגור חלון"
+                            ToolTip="סגור חלון"
+                            Click="ChromeClose_Click">
+                            <Path Width="12" Height="12" Stretch="None" Data="M 1,1 L 11,11 M 11,1 L 1,11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <Grid Grid.Row="1" FlowDirection="RightToLeft" Background="{StaticResource Canvas}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition x:Name="SidebarColumn" Width="230" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border
+                    x:Name="Sidebar"
+                    Grid.Column="0"
+                    Background="{StaticResource Sidebar}">
                     <DockPanel LastChildFill="True">
                         <Image
-                            Width="40"
-                            Height="40"
-                            Margin="0,0,12,0"
+                            MaxWidth="96"
+                            MaxHeight="96"
+                            Margin="22,20,22,24"
+                            HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             AutomationProperties.Name="Tzur Project Tracker"
-                            DockPanel.Dock="Left"
+                            DockPanel.Dock="Top"
                             FlowDirection="LeftToRight"
                             Source="/Suron.ProjectTracker;component/Assets/zur-project-tracker.png"
                             Stretch="Uniform"
-                            StretchDirection="DownOnly"
-                            Visibility="{Binding Visibility, ElementName=MobileNavigationContainer, Mode=OneWay}" />
-                        <WrapPanel
-                            x:Name="DesktopHeaderButtons"
-                            VerticalAlignment="Center"
-                            DockPanel.Dock="Left"
-                            Orientation="Horizontal">
-                            <Button
-                                Margin="4"
-                                Command="{Binding NewProjectCommand}"
-                                Content="+ פרויקט חדש"
-                                Style="{StaticResource PrimaryButton}" />
-                            <Button
-                                Margin="4"
-                                Command="{Binding RefreshCommand}"
-                                Content="רענון"
-                                Style="{StaticResource SubtleButton}" />
-                        </WrapPanel>
-                        <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource Heading}" Text="{Binding PageTitle}" />
+                            StretchDirection="DownOnly" />
+                        <StackPanel Margin="16,0,16,20" DockPanel.Dock="Bottom">
+                            <Border
+                                Height="1"
+                                Margin="0,0,0,12"
+                                Background="#314563" />
                             <TextBlock
-                                Margin="0,4,0,0"
-                                Style="{StaticResource Caption}"
-                                Text="{Binding PageSubtitle}" />
+                                HorizontalAlignment="Center"
+                                FlowDirection="LeftToRight"
+                                FontSize="11"
+                                Foreground="#A0B4D2"
+                                Text="Local SQLite · v1.0" />
+                        </StackPanel>
+                        <StackPanel>
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Dashboard"
+                                Content="▦     סקירה כללית"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Projects"
+                                Content="▤     פרויקטים ועבודות"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding DeliveryGanttCommand}"
+                                Content="▥     לוח אספקות (Gantt)"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Tasks"
+                                Content="☑     משימות שוטפות"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding NavigateCommand}"
+                                CommandParameter="Activity"
+                                Content="◷     יומן פעילות"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding DatabaseSettingsCommand}"
+                                Content="⚙     ניהול מסד נתונים"
+                                Style="{StaticResource NavButton}" />
                         </StackPanel>
                     </DockPanel>
-                    <WrapPanel
-                        x:Name="MobileHeaderButtons"
-                        Margin="0,12,0,0"
-                        Visibility="Collapsed">
-                        <Button
-                            Margin="0,0,8,0"
-                            Command="{Binding NewProjectCommand}"
-                            Content="+ פרויקט חדש"
-                            Style="{StaticResource PrimaryButton}" />
-                        <Button
-                            Command="{Binding RefreshCommand}"
-                            Content="רענון"
-                            Style="{StaticResource SubtleButton}" />
-                    </WrapPanel>
-                    <Grid x:Name="MobileNavigationContainer" Margin="0,12,0,0" Visibility="Collapsed">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ComboBox
-                            x:Name="MobileNavigation"
-                            VerticalAlignment="Center"
-                            SelectedValue="{Binding CurrentPage, Mode=TwoWay}"
-                            SelectedValuePath="Tag">
-                            <ComboBoxItem Content="סקירה כללית" Tag="Dashboard" />
-                            <ComboBoxItem Content="פרויקטים ועבודות" Tag="Projects" />
-                            <ComboBoxItem Content="לוח אספקות (Gantt)" Tag="DeliveryGantt" />
-                            <ComboBoxItem Content="משימות שוטפות" Tag="Tasks" />
-                            <ComboBoxItem Content="יומן פעילות" Tag="Activity" />
-                        </ComboBox>
-                        <Button Grid.Column="1" Margin="10,0,0,0"
-                                Command="{Binding DatabaseSettingsCommand}"
-                                Content="ניהול מסד נתונים" Style="{StaticResource OutlineButton}" />
-                    </Grid>
-                </StackPanel>
-            </Border>
+                </Border>
 
-            <Grid Grid.Row="1" Margin="24,20,24,20">
-                <!--  Dashboard  -->
-                <ScrollViewer
-                    HorizontalScrollBarVisibility="Disabled"
-                    VerticalScrollBarVisibility="Auto"
-                    Visibility="{Binding IsDashboard, Converter={StaticResource BoolVisibility}}">
-                    <StackPanel>
-                        <WrapPanel Margin="0,0,0,14">
-                            <Border
-                                Width="190"
-                                Margin="0,0,12,12"
-                                Style="{StaticResource PanelCard}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}" Text="פרויקטים פעילים" />
-                                    <TextBlock
-                                        Margin="0,6,0,2"
-                                        FontSize="32"
-                                        FontWeight="Bold"
-                                        Text="{Binding ActiveCount}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{StaticResource Muted}"
-                                        Text="עבודות פתוחות" />
-                                </StackPanel>
-                            </Border>
-                            <Border
-                                Width="190"
-                                Margin="0,0,12,12"
-                                Style="{StaticResource PanelCard}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}" Text="מעקבים באיחור" />
-                                    <TextBlock
-                                        Margin="0,6,0,2"
-                                        FontSize="32"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource Danger}"
-                                        Text="{Binding OverdueFollowups}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{StaticResource Muted}"
-                                        Text="מעקב שתאריך היעד שלו עבר" />
-                                </StackPanel>
-                            </Border>
-                            <Border
-                                Width="190"
-                                Margin="0,0,12,12"
-                                Style="{StaticResource PanelCard}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}" Text="חסר תאריך מעקב" />
-                                    <TextBlock
-                                        Margin="0,6,0,2"
-                                        FontSize="32"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource Warning}"
-                                        Text="{Binding MissingFollowups}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{StaticResource Muted}"
-                                        Text="פרויקטים פעילים ללא תאריך" />
-                                </StackPanel>
-                            </Border>
-                            <Border
-                                Width="190"
-                                Margin="0,0,12,12"
-                                Style="{StaticResource PanelCard}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}" Text="אספקות באיחור" />
-                                    <TextBlock
-                                        Margin="0,6,0,2"
-                                        FontSize="32"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource Danger}"
-                                        Text="{Binding OverdueDeliveries}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{StaticResource Muted}"
-                                        Text="ללא תלות בתאריך המעקב" />
-                                </StackPanel>
-                            </Border>
-                            <Border
-                                Width="190"
-                                Margin="0,0,12,12"
-                                Style="{StaticResource PanelCard}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}" Text="אספקות ב־7 ימים" />
-                                    <TextBlock
-                                        Margin="0,6,0,2"
-                                        FontSize="32"
-                                        FontWeight="Bold"
-                                        Text="{Binding UpcomingDeliveries}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{StaticResource Muted}"
-                                        Text="צפי אספקות קרוב" />
-                                </StackPanel>
-                            </Border>
-                            <Border
-                                Width="190"
-                                Margin="0,0,12,12"
-                                Style="{StaticResource PanelCard}">
-                                <StackPanel>
-                                    <TextBlock Style="{StaticResource Caption}" Text="משימות באיחור" />
-                                    <TextBlock
-                                        Margin="0,6,0,2"
-                                        FontSize="32"
-                                        FontWeight="Bold"
-                                        Foreground="{StaticResource Warning}"
-                                        Text="{Binding OverdueTasks}" />
-                                    <TextBlock
-                                        FontSize="11"
-                                        Foreground="{StaticResource Muted}"
-                                        Text="משימות שלא הושלמו" />
-                                </StackPanel>
-                            </Border>
-                        </WrapPanel>
-
-                        <Border Padding="20" Style="{StaticResource PanelCard}">
-                            <StackPanel>
-                                <DockPanel Margin="0,0,0,16">
-                                    <Button
-                                        Command="{Binding NavigateCommand}"
-                                        CommandParameter="Projects"
-                                        Content="לכל הפרויקטים"
-                                        DockPanel.Dock="Left"
-                                        Style="{StaticResource OutlineButton}" />
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock
-                                            FontSize="19"
-                                            FontWeight="SemiBold"
-                                            Text="פרויקטים הדורשים תשומת לב" />
-                                        <TextBlock
-                                            Margin="0,4,0,0"
-                                            Style="{StaticResource Caption}"
-                                            Text="פרויקטים פעילים, ממוין לפי דחיפות אספקה ומעקב" />
-                                    </StackPanel>
-                                </DockPanel>
-                                <ItemsControl ItemsSource="{Binding AttentionProjects}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border
-                                                Padding="2,14"
-                                                BorderBrush="{StaticResource Border}"
-                                                BorderThickness="0,1,0,0">
-                                                <DockPanel LastChildFill="True">
-                                                    <Button
-                                                        Margin="10,0,0,0"
-                                                        Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"
-                                                        Content="פרטים"
-                                                        DockPanel.Dock="Left"
-                                                        Style="{StaticResource OutlineButton}" />
-                                                    <StackPanel>
-                                                        <TextBlock
-                                                            FontSize="14"
-                                                            FontWeight="SemiBold"
-                                                            Text="{Binding DisplayTitle}"
-                                                            TextTrimming="CharacterEllipsis" />
-                                                        <TextBlock
-                                                            Margin="0,5,0,0"
-                                                            Style="{StaticResource Caption}"
-                                                            Text="{Binding CustomerName}" />
-                                                        <WrapPanel Margin="0,9,0,0">
-                                                            <Border Margin="0,0,7,0" Style="{StaticResource FollowUpBadge}">
-                                                                <TextBlock FontSize="11" Text="{Binding TrackingStatus}" />
-                                                            </Border>
-                                                            <Border Margin="0,0,7,0" Style="{StaticResource DeliveryBadge}">
-                                                                <TextBlock FontSize="11" Text="{Binding DeliveryStatus}" />
-                                                            </Border>
-                                                        </WrapPanel>
-                                                    </StackPanel>
-                                                </DockPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                                <TextBlock Padding="0,12" Text="אין פרויקטים פעילים להצגה">
-                                    <TextBlock.Style>
-                                        <Style BasedOn="{StaticResource Caption}" TargetType="TextBlock">
-                                            <Setter Property="Visibility" Value="Collapsed" />
-                                            <Style.Triggers>
-                                                <DataTrigger Binding="{Binding AttentionProjects.Count}" Value="0">
-                                                    <Setter Property="Visibility" Value="Visible" />
-                                                </DataTrigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-
-                <!--  Projects  -->
-                <Grid Visibility="{Binding IsProjects, Converter={StaticResource BoolVisibility}}">
+                <Grid Grid.Column="1">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <WrapPanel
+
+                    <Border
                         Grid.Row="0"
-                        Margin="0,0,0,15"
-                        VerticalAlignment="Center">
-                        <TextBox
-                            Width="280"
-                            Margin="0,0,10,10"
-                            Text="{Binding ProjectSearch, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTip="חיפוש לפי מזהה, שם, לקוח, מקט או הזמנה" />
-                        <CheckBox
-                            Margin="6,0,18,10"
-                            VerticalAlignment="Center"
-                            Content="פעילים בלבד"
-                            IsChecked="{Binding OnlyActive}" />
-                        <Button
-                            Margin="0,0,8,10"
-                            Command="{Binding ImportCommand}"
-                            Content="ייבוא Excel"
-                            Style="{StaticResource OutlineButton}" />
-                        <Button
-                            Margin="0,0,8,10"
-                            Command="{Binding BackupCommand}"
-                            Content="גיבוי SQLite"
-                            Style="{StaticResource SubtleButton}" />
-                        <Button
-                            Margin="0,0,8,10"
-                            Click="OpenAllProjectFilters_Click"
-                            Content="סינון עמודות ▾"
-                            Style="{StaticResource OutlineButton}"
-                            ToolTip="סינון בכל עמודות הפרויקטים, גם בעמודות מוסתרות" />
-                        <Button
-                            Margin="0,0,8,10"
-                            Command="{Binding ClearAllProjectFiltersCommand}"
-                            Content="נקה סינוני עמודות"
-                            IsEnabled="{Binding HasProjectColumnFilters}"
-                            Style="{StaticResource SubtleButton}" />
-                        <TextBlock
-                            Margin="10,0,0,10"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource Caption}"
-                            Text="{Binding ProjectCountText}" />
-                    </WrapPanel>
-                    <Grid Grid.Row="1">
-                        <DataGrid
-                            x:Name="ProjectsGrid"
-                            FrozenColumnCount="1"
-                            ItemsSource="{Binding Projects}"
-                            MouseDoubleClick="ProjectsGrid_MouseDoubleClick"
-                            SelectedItem="{Binding SelectedProject, Mode=TwoWay}">
-                            <DataGrid.ColumnHeaderStyle>
-                                <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
-                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                    <Setter Property="Padding" Value="6,4" />
-                                </Style>
-                            </DataGrid.ColumnHeaderStyle>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn
-                                    Width="90"
-                                    Binding="{Binding Code}"
-                                    Header="מזהה"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="Code" />
-                                <DataGridTextColumn
-                                    Width="2.0*"
-                                    MinWidth="160"
-                                    Binding="{Binding DisplayTitle}"
-                                    Header="פרויקט / עבודה"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="DisplayTitle" />
-                                <DataGridTextColumn
-                                    Width="1.1*"
-                                    MinWidth="100"
-                                    Binding="{Binding CustomerName}"
-                                    Header="לקוח"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="CustomerName" />
-                                <DataGridTextColumn
-                                    Width="130"
-                                    Binding="{Binding SuronPartNumber}"
-                                    Header="מק״ט צורון"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="SuronPartNumber" />
-                                <DataGridTextColumn
-                                    Width="140"
-                                    Binding="{Binding Status}"
-                                    Header="סטטוס ייצור"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="Status" />
-                                <DataGridTemplateColumn
-                                    Width="*"
-                                    MinWidth="95"
-                                    Header="מעקב"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="TrackingStatus">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border HorizontalAlignment="Left" Style="{StaticResource FollowUpBadge}">
-                                                <TextBlock FontSize="11" Text="{Binding TrackingStatus}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn
-                                    Width="*"
-                                    MinWidth="95"
-                                    Header="אספקה"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="DeliveryStatus">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border HorizontalAlignment="Left" Style="{StaticResource DeliveryBadge}">
-                                                <TextBlock FontSize="11" Text="{Binding DeliveryStatus}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn
-                                    Width="112"
-                                    Binding="{Binding DeliveryDateText}"
-                                    Header="תאריך אספקה"
-                                    HeaderTemplate="{StaticResource ProjectFilterHeader}"
-                                    SortMemberPath="DeliveryDate" />
-                                <DataGridTemplateColumn Width="82" CanUserSort="False" Header="">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Button
-                                                Padding="12,7"
-                                                Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                CommandParameter="{Binding}"
-                                                Content="פתח"
-                                                Style="{StaticResource OutlineButton}" />
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        Padding="24,17"
+                        Background="White"
+                        BorderBrush="{StaticResource Border}"
+                        BorderThickness="0,0,0,1">
+                        <StackPanel>
+                            <DockPanel LastChildFill="True">
+                                <Image
+                                    Width="40"
+                                    Height="40"
+                                    Margin="0,0,12,0"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.Name="Tzur Project Tracker"
+                                    DockPanel.Dock="Left"
+                                    FlowDirection="LeftToRight"
+                                    Source="/Suron.ProjectTracker;component/Assets/zur-project-tracker.png"
+                                    Stretch="Uniform"
+                                    StretchDirection="DownOnly"
+                                    Visibility="{Binding Visibility, ElementName=MobileNavigationContainer, Mode=OneWay}" />
+                                <WrapPanel
+                                    x:Name="DesktopHeaderButtons"
+                                    VerticalAlignment="Center"
+                                    DockPanel.Dock="Left"
+                                    Orientation="Horizontal">
+                                    <Button
+                                        Margin="4"
+                                        Command="{Binding NewProjectCommand}"
+                                        Content="+ פרויקט חדש"
+                                        Style="{StaticResource PrimaryButton}" />
+                                    <Button
+                                        Margin="4"
+                                        Command="{Binding RefreshCommand}"
+                                        Content="רענון"
+                                        Style="{StaticResource SubtleButton}" />
+                                </WrapPanel>
+                                <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
+                                    <TextBlock Style="{StaticResource Heading}" Text="{Binding PageTitle}" />
+                                    <TextBlock
+                                        Margin="0,4,0,0"
+                                        Style="{StaticResource Caption}"
+                                        Text="{Binding PageSubtitle}" />
+                                </StackPanel>
+                            </DockPanel>
+                            <WrapPanel
+                                x:Name="MobileHeaderButtons"
+                                Margin="0,12,0,0"
+                                Visibility="Collapsed">
+                                <Button
+                                    Margin="0,0,8,0"
+                                    Command="{Binding NewProjectCommand}"
+                                    Content="+ פרויקט חדש"
+                                    Style="{StaticResource PrimaryButton}" />
+                                <Button
+                                    Command="{Binding RefreshCommand}"
+                                    Content="רענון"
+                                    Style="{StaticResource SubtleButton}" />
+                            </WrapPanel>
+                            <Grid x:Name="MobileNavigationContainer" Margin="0,12,0,0" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox
+                                    x:Name="MobileNavigation"
+                                    VerticalAlignment="Center"
+                                    SelectedValue="{Binding CurrentPage, Mode=TwoWay}"
+                                    SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="סקירה כללית" Tag="Dashboard" />
+                                    <ComboBoxItem Content="פרויקטים ועבודות" Tag="Projects" />
+                                    <ComboBoxItem Content="לוח אספקות (Gantt)" Tag="DeliveryGantt" />
+                                    <ComboBoxItem Content="משימות שוטפות" Tag="Tasks" />
+                                    <ComboBoxItem Content="יומן פעילות" Tag="Activity" />
+                                </ComboBox>
+                                <Button Grid.Column="1" Margin="10,0,0,0"
+                                        Command="{Binding DatabaseSettingsCommand}"
+                                        Content="ניהול מסד נתונים" Style="{StaticResource OutlineButton}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid Grid.Row="1" Margin="24,20,24,20">
+                        <!--  Dashboard  -->
                         <ScrollViewer
-                            x:Name="ProjectCards"
                             HorizontalScrollBarVisibility="Disabled"
                             VerticalScrollBarVisibility="Auto"
-                            Visibility="Collapsed">
-                            <ItemsControl ItemsSource="{Binding Projects}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Margin="0,0,0,12" Style="{StaticResource PanelCard}">
-                                            <StackPanel>
-                                                <DockPanel>
+                            Visibility="{Binding IsDashboard, Converter={StaticResource BoolVisibility}}">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,14">
+                                    <Border
+                                        Width="190"
+                                        Margin="0,0,12,12"
+                                        Style="{StaticResource PanelCard}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" Text="פרויקטים פעילים" />
+                                            <TextBlock
+                                                Margin="0,6,0,2"
+                                                FontSize="32"
+                                                FontWeight="Bold"
+                                                Text="{Binding ActiveCount}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource Muted}"
+                                                Text="עבודות פתוחות" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Width="190"
+                                        Margin="0,0,12,12"
+                                        Style="{StaticResource PanelCard}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" Text="מעקבים באיחור" />
+                                            <TextBlock
+                                                Margin="0,6,0,2"
+                                                FontSize="32"
+                                                FontWeight="Bold"
+                                                Foreground="{StaticResource Danger}"
+                                                Text="{Binding OverdueFollowups}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource Muted}"
+                                                Text="מעקב שתאריך היעד שלו עבר" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Width="190"
+                                        Margin="0,0,12,12"
+                                        Style="{StaticResource PanelCard}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" Text="חסר תאריך מעקב" />
+                                            <TextBlock
+                                                Margin="0,6,0,2"
+                                                FontSize="32"
+                                                FontWeight="Bold"
+                                                Foreground="{StaticResource Warning}"
+                                                Text="{Binding MissingFollowups}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource Muted}"
+                                                Text="פרויקטים פעילים ללא תאריך" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Width="190"
+                                        Margin="0,0,12,12"
+                                        Style="{StaticResource PanelCard}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" Text="אספקות באיחור" />
+                                            <TextBlock
+                                                Margin="0,6,0,2"
+                                                FontSize="32"
+                                                FontWeight="Bold"
+                                                Foreground="{StaticResource Danger}"
+                                                Text="{Binding OverdueDeliveries}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource Muted}"
+                                                Text="ללא תלות בתאריך המעקב" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Width="190"
+                                        Margin="0,0,12,12"
+                                        Style="{StaticResource PanelCard}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" Text="אספקות ב־7 ימים" />
+                                            <TextBlock
+                                                Margin="0,6,0,2"
+                                                FontSize="32"
+                                                FontWeight="Bold"
+                                                Text="{Binding UpcomingDeliveries}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource Muted}"
+                                                Text="צפי אספקות קרוב" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border
+                                        Width="190"
+                                        Margin="0,0,12,12"
+                                        Style="{StaticResource PanelCard}">
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Caption}" Text="משימות באיחור" />
+                                            <TextBlock
+                                                Margin="0,6,0,2"
+                                                FontSize="32"
+                                                FontWeight="Bold"
+                                                Foreground="{StaticResource Warning}"
+                                                Text="{Binding OverdueTasks}" />
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{StaticResource Muted}"
+                                                Text="משימות שלא הושלמו" />
+                                        </StackPanel>
+                                    </Border>
+                                </WrapPanel>
+
+                                <Border Padding="20" Style="{StaticResource PanelCard}">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,16">
+                                            <Button
+                                                Command="{Binding NavigateCommand}"
+                                                CommandParameter="Projects"
+                                                Content="לכל הפרויקטים"
+                                                DockPanel.Dock="Left"
+                                                Style="{StaticResource OutlineButton}" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock
+                                                    FontSize="19"
+                                                    FontWeight="SemiBold"
+                                                    Text="פרויקטים הדורשים תשומת לב" />
+                                                <TextBlock
+                                                    Margin="0,4,0,0"
+                                                    Style="{StaticResource Caption}"
+                                                    Text="פרויקטים פעילים, ממוין לפי דחיפות אספקה ומעקב" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <ItemsControl ItemsSource="{Binding AttentionProjects}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border
+                                                        Padding="2,14"
+                                                        BorderBrush="{StaticResource Border}"
+                                                        BorderThickness="0,1,0,0">
+                                                        <DockPanel LastChildFill="True">
+                                                            <Button
+                                                                Margin="10,0,0,0"
+                                                                Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Content="פרטים"
+                                                                DockPanel.Dock="Left"
+                                                                Style="{StaticResource OutlineButton}" />
+                                                            <StackPanel>
+                                                                <TextBlock
+                                                                    FontSize="14"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding DisplayTitle}"
+                                                                    TextTrimming="CharacterEllipsis" />
+                                                                <TextBlock
+                                                                    Margin="0,5,0,0"
+                                                                    Style="{StaticResource Caption}"
+                                                                    Text="{Binding CustomerName}" />
+                                                                <WrapPanel Margin="0,9,0,0">
+                                                                    <Border Margin="0,0,7,0" Style="{StaticResource FollowUpBadge}">
+                                                                        <TextBlock FontSize="11" Text="{Binding TrackingStatus}" />
+                                                                    </Border>
+                                                                    <Border Margin="0,0,7,0" Style="{StaticResource DeliveryBadge}">
+                                                                        <TextBlock FontSize="11" Text="{Binding DeliveryStatus}" />
+                                                                    </Border>
+                                                                </WrapPanel>
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Padding="0,12" Text="אין פרויקטים פעילים להצגה">
+                                            <TextBlock.Style>
+                                                <Style BasedOn="{StaticResource Caption}" TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding AttentionProjects.Count}" Value="0">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!--  Projects  -->
+                        <Grid Visibility="{Binding IsProjects, Converter={StaticResource BoolVisibility}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <WrapPanel
+                                Grid.Row="0"
+                                Margin="0,0,0,15"
+                                VerticalAlignment="Center">
+                                <TextBox
+                                    Width="280"
+                                    Margin="0,0,10,10"
+                                    Text="{Binding ProjectSearch, UpdateSourceTrigger=PropertyChanged}"
+                                    ToolTip="חיפוש לפי מזהה, שם, לקוח, מקט או הזמנה" />
+                                <CheckBox
+                                    Margin="6,0,18,10"
+                                    VerticalAlignment="Center"
+                                    Content="פעילים בלבד"
+                                    IsChecked="{Binding OnlyActive}" />
+                                <Button
+                                    Margin="0,0,8,10"
+                                    Command="{Binding ImportCommand}"
+                                    Content="ייבוא Excel"
+                                    Style="{StaticResource OutlineButton}" />
+                                <Button
+                                    Margin="0,0,8,10"
+                                    Command="{Binding BackupCommand}"
+                                    Content="גיבוי SQLite"
+                                    Style="{StaticResource SubtleButton}" />
+                                <Button
+                                    Margin="0,0,8,10"
+                                    Click="OpenAllProjectFilters_Click"
+                                    Content="סינון עמודות ▾"
+                                    Style="{StaticResource OutlineButton}"
+                                    ToolTip="סינון בכל עמודות הפרויקטים, גם בעמודות מוסתרות" />
+                                <Button
+                                    Margin="0,0,8,10"
+                                    Command="{Binding ClearAllProjectFiltersCommand}"
+                                    Content="נקה סינוני עמודות"
+                                    IsEnabled="{Binding HasProjectColumnFilters}"
+                                    Style="{StaticResource SubtleButton}" />
+                                <TextBlock
+                                    Margin="10,0,0,10"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource Caption}"
+                                    Text="{Binding ProjectCountText}" />
+                            </WrapPanel>
+                            <Grid Grid.Row="1">
+                                <DataGrid
+                                    x:Name="ProjectsGrid"
+                                    FrozenColumnCount="1"
+                                    ItemsSource="{Binding Projects}"
+                                    MouseDoubleClick="ProjectsGrid_MouseDoubleClick"
+                                    SelectedItem="{Binding SelectedProject, Mode=TwoWay}">
+                                    <DataGrid.ColumnHeaderStyle>
+                                        <Style BasedOn="{StaticResource {x:Type DataGridColumnHeader}}" TargetType="DataGridColumnHeader">
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                            <Setter Property="Padding" Value="6,4" />
+                                        </Style>
+                                    </DataGrid.ColumnHeaderStyle>
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="90"
+                                            Binding="{Binding Code}"
+                                            Header="מזהה"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="Code" />
+                                        <DataGridTextColumn
+                                            Width="2.0*"
+                                            MinWidth="160"
+                                            Binding="{Binding DisplayTitle}"
+                                            Header="פרויקט / עבודה"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="DisplayTitle" />
+                                        <DataGridTextColumn
+                                            Width="1.1*"
+                                            MinWidth="100"
+                                            Binding="{Binding CustomerName}"
+                                            Header="לקוח"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="CustomerName" />
+                                        <DataGridTextColumn
+                                            Width="130"
+                                            Binding="{Binding SuronPartNumber}"
+                                            Header="מק״ט צורון"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="SuronPartNumber" />
+                                        <DataGridTextColumn
+                                            Width="140"
+                                            Binding="{Binding Status}"
+                                            Header="סטטוס ייצור"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="Status" />
+                                        <DataGridTemplateColumn
+                                            Width="*"
+                                            MinWidth="95"
+                                            Header="מעקב"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="TrackingStatus">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border HorizontalAlignment="Left" Style="{StaticResource FollowUpBadge}">
+                                                        <TextBlock FontSize="11" Text="{Binding TrackingStatus}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn
+                                            Width="*"
+                                            MinWidth="95"
+                                            Header="אספקה"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="DeliveryStatus">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border HorizontalAlignment="Left" Style="{StaticResource DeliveryBadge}">
+                                                        <TextBlock FontSize="11" Text="{Binding DeliveryStatus}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn
+                                            Width="112"
+                                            Binding="{Binding DeliveryDateText}"
+                                            Header="תאריך אספקה"
+                                            HeaderTemplate="{StaticResource ProjectFilterHeader}"
+                                            SortMemberPath="DeliveryDate" />
+                                        <DataGridTemplateColumn Width="82" CanUserSort="False" Header="">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
                                                     <Button
                                                         Padding="12,7"
                                                         Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                         CommandParameter="{Binding}"
                                                         Content="פתח"
-                                                        DockPanel.Dock="Left"
                                                         Style="{StaticResource OutlineButton}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <ScrollViewer
+                                    x:Name="ProjectCards"
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    VerticalScrollBarVisibility="Auto"
+                                    Visibility="Collapsed">
+                                    <ItemsControl ItemsSource="{Binding Projects}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,0,0,12" Style="{StaticResource PanelCard}">
+                                                    <StackPanel>
+                                                        <DockPanel>
+                                                            <Button
+                                                                Padding="12,7"
+                                                                Command="{Binding DataContext.EditProjectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Content="פתח"
+                                                                DockPanel.Dock="Left"
+                                                                Style="{StaticResource OutlineButton}" />
+                                                            <StackPanel>
+                                                                <TextBlock
+                                                                    HorizontalAlignment="Right"
+                                                                    FlowDirection="LeftToRight"
+                                                                    Style="{StaticResource Caption}"
+                                                                    Text="{Binding Code}" />
+                                                                <TextBlock
+                                                                    Margin="0,5,0,0"
+                                                                    FontSize="16"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding DisplayTitle}"
+                                                                    TextWrapping="Wrap" />
+                                                                <TextBlock
+                                                                    Margin="0,6,0,0"
+                                                                    Style="{StaticResource Caption}"
+                                                                    Text="{Binding CustomerName}" />
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                        <TextBlock
+                                                            Margin="0,10,0,0"
+                                                            Foreground="{StaticResource Muted}"
+                                                            Text="{Binding SuronPartNumber}" />
+                                                        <TextBlock Margin="0,6,0,0" Text="{Binding Status}" />
+                                                        <WrapPanel Margin="0,10,0,0">
+                                                            <Border Margin="0,0,7,5" Style="{StaticResource FollowUpBadge}">
+                                                                <TextBlock FontSize="11" Text="{Binding TrackingStatus}" />
+                                                            </Border>
+                                                            <Border Margin="0,0,7,5" Style="{StaticResource DeliveryBadge}">
+                                                                <TextBlock FontSize="11" Text="{Binding DeliveryStatus}" />
+                                                            </Border>
+                                                        </WrapPanel>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                                <Popup
+                                    x:Name="ProjectFilterPopup"
+                                    AllowsTransparency="True"
+                                    Closed="ProjectFilterPopup_Closed"
+                                    Placement="Bottom"
+                                    PopupAnimation="None"
+                                    StaysOpen="False">
+                                    <Border
+                                        Width="320"
+                                        Margin="0,2,0,0"
+                                        Padding="12"
+                                        Background="White"
+                                        BorderBrush="{StaticResource Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="8"
+                                        FlowDirection="RightToLeft"
+                                        KeyboardNavigation.TabNavigation="Cycle"
+                                        PreviewKeyDown="ProjectFilterPopup_PreviewKeyDown"
+                                        TextElement.FontFamily="Segoe UI"
+                                        TextElement.FontSize="13"
+                                        TextElement.Foreground="{StaticResource Ink}">
+                                        <StackPanel>
+                                            <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="סינון לפי עמודה" />
+                                            <ComboBox
+                                                Margin="0,0,0,8"
+                                                AutomationProperties.Name="בחר עמודה לסינון"
+                                                DisplayMemberPath="Title"
+                                                ItemsSource="{Binding Columns}"
+                                                SelectedItem="{Binding SelectedColumn, Mode=TwoWay}" />
+                                            <UniformGrid Columns="2" Margin="0,0,0,6">
+                                                <Button
+                                                    Margin="0,0,3,0"
+                                                    Padding="8,5"
+                                                    MinHeight="32"
+                                                    Click="ProjectFilterSortAscending_Click"
+                                                    Content="מיון עולה ↑"
+                                                    Style="{StaticResource SubtleButton}" />
+                                                <Button
+                                                    Margin="3,0,0,0"
+                                                    Padding="8,5"
+                                                    MinHeight="32"
+                                                    Click="ProjectFilterSortDescending_Click"
+                                                    Content="מיון יורד ↓"
+                                                    Style="{StaticResource SubtleButton}" />
+                                            </UniformGrid>
+                                            <Button
+                                                Margin="0,0,0,9"
+                                                Padding="8,5"
+                                                MinHeight="32"
+                                                Click="ClearProjectFilter_Click"
+                                                Content="נקה סינון מעמודה זו"
+                                                IsEnabled="{Binding CanClearFilter}"
+                                                Style="{StaticResource OutlineButton}" />
+                                            <TextBlock Margin="0,0,0,4" Style="{StaticResource Caption}" Text="חיפוש ערכים בעמודה" />
+                                            <TextBox
+                                                x:Name="ProjectFilterSearchBox"
+                                                Margin="0,0,0,8"
+                                                AutomationProperties.Name="חיפוש ערכים בעמודה"
+                                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                            <CheckBox
+                                                Margin="4,2,4,8"
+                                                Click="ProjectFilterSelectAll_Click"
+                                                Content="בחר את כל הערכים המוצגים"
+                                                FontWeight="SemiBold"
+                                                IsChecked="{Binding AllVisibleSelected, Mode=OneWay}"
+                                                IsEnabled="{Binding HasVisibleOptions}" />
+                                            <Grid Height="216">
+                                                <ListBox
+                                                    BorderBrush="{StaticResource Border}"
+                                                    BorderThickness="1"
+                                                    ItemsSource="{Binding VisibleOptions}"
+                                                    ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                    VirtualizingPanel.IsVirtualizing="True"
+                                                    VirtualizingPanel.VirtualizationMode="Recycling">
+                                                    <ListBox.ItemContainerStyle>
+                                                        <Style TargetType="ListBoxItem">
+                                                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                            <Setter Property="Padding" Value="5,4" />
+                                                        </Style>
+                                                    </ListBox.ItemContainerStyle>
+                                                    <ListBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                                                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                                                            </CheckBox>
+                                                        </DataTemplate>
+                                                    </ListBox.ItemTemplate>
+                                                </ListBox>
+                                                <TextBlock
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Style="{StaticResource Caption}"
+                                                    Text="לא נמצאו ערכים"
+                                                    Visibility="{Binding HasNoVisibleOptions, Converter={StaticResource BoolVisibility}}" />
+                                            </Grid>
+                                            <TextBlock Margin="0,8,0,10" Style="{StaticResource Caption}" Text="{Binding SelectionSummary}" />
+                                            <UniformGrid Columns="2">
+                                                <Button
+                                                    Margin="0,0,4,0"
+                                                    Click="ApplyProjectFilter_Click"
+                                                    Content="החל סינון"
+                                                    Style="{StaticResource PrimaryButton}" />
+                                                <Button
+                                                    Margin="4,0,0,0"
+                                                    Click="CancelProjectFilter_Click"
+                                                    Content="ביטול"
+                                                    Style="{StaticResource SubtleButton}" />
+                                            </UniformGrid>
+                                        </StackPanel>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Grid>
+
+                        <!--  Tasks  -->
+                        <Grid Visibility="{Binding IsTasks, Converter={StaticResource BoolVisibility}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <WrapPanel Grid.Row="0" Margin="0,0,0,15">
+                                <TextBox
+                                    Width="250"
+                                    Margin="0,0,10,10"
+                                    Text="{Binding TaskSearch, UpdateSourceTrigger=PropertyChanged}"
+                                    ToolTip="חיפוש משימות" />
+                                <ComboBox
+                                    Width="150"
+                                    Margin="0,0,10,10"
+                                    ItemsSource="{Binding TaskFilterOptions}"
+                                    SelectedItem="{Binding TaskStatusFilter}" />
+                                <Button
+                                    Margin="0,0,10,10"
+                                    Command="{Binding NewTaskCommand}"
+                                    Content="+ משימה חדשה"
+                                    Style="{StaticResource PrimaryButton}" />
+                                <TextBlock
+                                    Margin="4,0,0,10"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource Caption}"
+                                    Text="{Binding TaskCountText}" />
+                            </WrapPanel>
+                            <Grid Grid.Row="1">
+                                <DataGrid
+                                    x:Name="TasksGrid"
+                                    ItemsSource="{Binding Tasks}"
+                                    MouseDoubleClick="TasksGrid_MouseDoubleClick"
+                                    SelectedItem="{Binding SelectedTask, Mode=TwoWay}">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn
+                                            Width="82"
+                                            Binding="{Binding Code}"
+                                            Header="מזהה" />
+                                        <DataGridTextColumn
+                                            Width="2.0*"
+                                            MinWidth="175"
+                                            Binding="{Binding Title}"
+                                            Header="משימה / פעולה לביצוע" />
+                                        <DataGridTextColumn
+                                            Width="95"
+                                            Binding="{Binding ProjectCode}"
+                                            Header="פרויקט" />
+                                        <DataGridTextColumn
+                                            Width="1.0*"
+                                            MinWidth="80"
+                                            Binding="{Binding AssignedTo}"
+                                            Header="אחראי" />
+                                        <DataGridTextColumn
+                                            Width="90"
+                                            Binding="{Binding Priority}"
+                                            Header="עדיפות" />
+                                        <DataGridTemplateColumn Width="115" Header="סטטוס" SortMemberPath="Status">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border HorizontalAlignment="Right" Style="{StaticResource TaskWorkflowBadge}">
+                                                        <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn
+                                            Width="110"
+                                            Binding="{Binding DueDateText}"
+                                            Header="תאריך יעד" />
+                                        <DataGridTemplateColumn Width="112" Header="מצב">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Border HorizontalAlignment="Right" Style="{StaticResource TaskBadge}">
+                                                        <TextBlock FontSize="11" Text="{Binding DeadlineStatus}" />
+                                                    </Border>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Width="145" Header="">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Button
+                                                            Margin="0,0,5,0"
+                                                            Padding="10,7"
+                                                            Command="{Binding DataContext.EditTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="ערוך"
+                                                            Style="{StaticResource OutlineButton}" />
+                                                        <Button
+                                                            Padding="10,7"
+                                                            Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}"
+                                                            Content="מחק"
+                                                            Style="{StaticResource SubtleButton}" />
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <ScrollViewer
+                                    x:Name="TaskCards"
+                                    HorizontalScrollBarVisibility="Disabled"
+                                    VerticalScrollBarVisibility="Auto"
+                                    Visibility="Collapsed">
+                                    <ItemsControl ItemsSource="{Binding Tasks}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Margin="0,0,0,12" Style="{StaticResource PanelCard}">
                                                     <StackPanel>
                                                         <TextBlock
-                                                            HorizontalAlignment="Right"
-                                                            FlowDirection="LeftToRight"
-                                                            Style="{StaticResource Caption}"
-                                                            Text="{Binding Code}" />
-                                                        <TextBlock
-                                                            Margin="0,5,0,0"
                                                             FontSize="16"
                                                             FontWeight="SemiBold"
-                                                            Text="{Binding DisplayTitle}"
+                                                            Text="{Binding Title}"
                                                             TextWrapping="Wrap" />
                                                         <TextBlock
                                                             Margin="0,6,0,0"
                                                             Style="{StaticResource Caption}"
-                                                            Text="{Binding CustomerName}" />
+                                                            Text="{Binding ProjectDisplay}" />
+                                                        <TextBlock Margin="0,8,0,0" Text="{Binding AssignedTo}" />
+                                                        <WrapPanel Margin="0,8,0,9">
+                                                            <Border Margin="0,0,6,0" Style="{StaticResource TaskWorkflowBadge}">
+                                                                <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold" />
+                                                            </Border>
+                                                            <Border Margin="0,0,6,0" Style="{StaticResource TaskBadge}">
+                                                                <TextBlock FontSize="11" Text="{Binding DeadlineStatus}" />
+                                                            </Border>
+                                                            <TextBlock
+                                                                Margin="8,0"
+                                                                VerticalAlignment="Center"
+                                                                Text="{Binding Priority}" />
+                                                            <TextBlock
+                                                                VerticalAlignment="Center"
+                                                                Foreground="{StaticResource Muted}"
+                                                                Text="{Binding DueDateText}" />
+                                                        </WrapPanel>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Button
+                                                                Margin="0,0,8,0"
+                                                                Command="{Binding DataContext.EditTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Content="עריכה"
+                                                                Style="{StaticResource OutlineButton}" />
+                                                            <Button
+                                                                Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}"
+                                                                Content="מחיקה"
+                                                                Style="{StaticResource SubtleButton}" />
+                                                        </StackPanel>
                                                     </StackPanel>
-                                                </DockPanel>
-                                                <TextBlock
-                                                    Margin="0,10,0,0"
-                                                    Foreground="{StaticResource Muted}"
-                                                    Text="{Binding SuronPartNumber}" />
-                                                <TextBlock Margin="0,6,0,0" Text="{Binding Status}" />
-                                                <WrapPanel Margin="0,10,0,0">
-                                                    <Border Margin="0,0,7,5" Style="{StaticResource FollowUpBadge}">
-                                                        <TextBlock FontSize="11" Text="{Binding TrackingStatus}" />
-                                                    </Border>
-                                                    <Border Margin="0,0,7,5" Style="{StaticResource DeliveryBadge}">
-                                                        <TextBlock FontSize="11" Text="{Binding DeliveryStatus}" />
-                                                    </Border>
-                                                </WrapPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                        <Popup
-                            x:Name="ProjectFilterPopup"
-                            AllowsTransparency="True"
-                            Closed="ProjectFilterPopup_Closed"
-                            Placement="Bottom"
-                            PopupAnimation="None"
-                            StaysOpen="False">
-                            <Border
-                                Width="320"
-                                Margin="0,2,0,0"
-                                Padding="12"
-                                Background="White"
-                                BorderBrush="{StaticResource Border}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                FlowDirection="RightToLeft"
-                                KeyboardNavigation.TabNavigation="Cycle"
-                                PreviewKeyDown="ProjectFilterPopup_PreviewKeyDown"
-                                TextElement.FontFamily="Segoe UI"
-                                TextElement.FontSize="13"
-                                TextElement.Foreground="{StaticResource Ink}">
-                                <StackPanel>
-                                    <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="סינון לפי עמודה" />
-                                    <ComboBox
-                                        Margin="0,0,0,8"
-                                        AutomationProperties.Name="בחר עמודה לסינון"
-                                        DisplayMemberPath="Title"
-                                        ItemsSource="{Binding Columns}"
-                                        SelectedItem="{Binding SelectedColumn, Mode=TwoWay}" />
-                                    <UniformGrid Columns="2" Margin="0,0,0,6">
-                                        <Button
-                                            Margin="0,0,3,0"
-                                            Padding="8,5"
-                                            MinHeight="32"
-                                            Click="ProjectFilterSortAscending_Click"
-                                            Content="מיון עולה ↑"
-                                            Style="{StaticResource SubtleButton}" />
-                                        <Button
-                                            Margin="3,0,0,0"
-                                            Padding="8,5"
-                                            MinHeight="32"
-                                            Click="ProjectFilterSortDescending_Click"
-                                            Content="מיון יורד ↓"
-                                            Style="{StaticResource SubtleButton}" />
-                                    </UniformGrid>
-                                    <Button
-                                        Margin="0,0,0,9"
-                                        Padding="8,5"
-                                        MinHeight="32"
-                                        Click="ClearProjectFilter_Click"
-                                        Content="נקה סינון מעמודה זו"
-                                        IsEnabled="{Binding CanClearFilter}"
-                                        Style="{StaticResource OutlineButton}" />
-                                    <TextBlock Margin="0,0,0,4" Style="{StaticResource Caption}" Text="חיפוש ערכים בעמודה" />
-                                    <TextBox
-                                        x:Name="ProjectFilterSearchBox"
-                                        Margin="0,0,0,8"
-                                        AutomationProperties.Name="חיפוש ערכים בעמודה"
-                                        Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
-                                    <CheckBox
-                                        Margin="4,2,4,8"
-                                        Click="ProjectFilterSelectAll_Click"
-                                        Content="בחר את כל הערכים המוצגים"
-                                        FontWeight="SemiBold"
-                                        IsChecked="{Binding AllVisibleSelected, Mode=OneWay}"
-                                        IsEnabled="{Binding HasVisibleOptions}" />
-                                    <Grid Height="216">
-                                        <ListBox
-                                            BorderBrush="{StaticResource Border}"
-                                            BorderThickness="1"
-                                            ItemsSource="{Binding VisibleOptions}"
-                                            ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                            ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                            VirtualizingPanel.IsVirtualizing="True"
-                                            VirtualizingPanel.VirtualizationMode="Recycling">
-                                            <ListBox.ItemContainerStyle>
-                                                <Style TargetType="ListBoxItem">
-                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                                    <Setter Property="Padding" Value="5,4" />
-                                                </Style>
-                                            </ListBox.ItemContainerStyle>
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
-                                                        <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                                                    </CheckBox>
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                        </ListBox>
-                                        <TextBlock
-                                            HorizontalAlignment="Center"
-                                            VerticalAlignment="Center"
-                                            Style="{StaticResource Caption}"
-                                            Text="לא נמצאו ערכים"
-                                            Visibility="{Binding HasNoVisibleOptions, Converter={StaticResource BoolVisibility}}" />
-                                    </Grid>
-                                    <TextBlock Margin="0,8,0,10" Style="{StaticResource Caption}" Text="{Binding SelectionSummary}" />
-                                    <UniformGrid Columns="2">
-                                        <Button
-                                            Margin="0,0,4,0"
-                                            Click="ApplyProjectFilter_Click"
-                                            Content="החל סינון"
-                                            Style="{StaticResource PrimaryButton}" />
-                                        <Button
-                                            Margin="4,0,0,0"
-                                            Click="CancelProjectFilter_Click"
-                                            Content="ביטול"
-                                            Style="{StaticResource SubtleButton}" />
-                                    </UniformGrid>
-                                </StackPanel>
-                            </Border>
-                        </Popup>
-                    </Grid>
-                </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </Grid>
+                        </Grid>
 
-                <!--  Tasks  -->
-                <Grid Visibility="{Binding IsTasks, Converter={StaticResource BoolVisibility}}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-                    <WrapPanel Grid.Row="0" Margin="0,0,0,15">
-                        <TextBox
-                            Width="250"
-                            Margin="0,0,10,10"
-                            Text="{Binding TaskSearch, UpdateSourceTrigger=PropertyChanged}"
-                            ToolTip="חיפוש משימות" />
-                        <ComboBox
-                            Width="150"
-                            Margin="0,0,10,10"
-                            ItemsSource="{Binding TaskFilterOptions}"
-                            SelectedItem="{Binding TaskStatusFilter}" />
-                        <Button
-                            Margin="0,0,10,10"
-                            Command="{Binding NewTaskCommand}"
-                            Content="+ משימה חדשה"
-                            Style="{StaticResource PrimaryButton}" />
-                        <TextBlock
-                            Margin="4,0,0,10"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource Caption}"
-                            Text="{Binding TaskCountText}" />
-                    </WrapPanel>
-                    <Grid Grid.Row="1">
-                        <DataGrid
-                            x:Name="TasksGrid"
-                            ItemsSource="{Binding Tasks}"
-                            MouseDoubleClick="TasksGrid_MouseDoubleClick"
-                            SelectedItem="{Binding SelectedTask, Mode=TwoWay}">
-                            <DataGrid.Columns>
-                                <DataGridTextColumn
-                                    Width="82"
-                                    Binding="{Binding Code}"
-                                    Header="מזהה" />
-                                <DataGridTextColumn
-                                    Width="2.0*"
-                                    MinWidth="175"
-                                    Binding="{Binding Title}"
-                                    Header="משימה / פעולה לביצוע" />
-                                <DataGridTextColumn
-                                    Width="95"
-                                    Binding="{Binding ProjectCode}"
-                                    Header="פרויקט" />
-                                <DataGridTextColumn
-                                    Width="1.0*"
-                                    MinWidth="80"
-                                    Binding="{Binding AssignedTo}"
-                                    Header="אחראי" />
-                                <DataGridTextColumn
-                                    Width="90"
-                                    Binding="{Binding Priority}"
-                                    Header="עדיפות" />
-                                <DataGridTemplateColumn Width="115" Header="סטטוס" SortMemberPath="Status">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border HorizontalAlignment="Right" Style="{StaticResource TaskWorkflowBadge}">
-                                                <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn
-                                    Width="110"
-                                    Binding="{Binding DueDateText}"
-                                    Header="תאריך יעד" />
-                                <DataGridTemplateColumn Width="112" Header="מצב">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border HorizontalAlignment="Right" Style="{StaticResource TaskBadge}">
-                                                <TextBlock FontSize="11" Text="{Binding DeadlineStatus}" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTemplateColumn Width="145" Header="">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <StackPanel Orientation="Horizontal">
-                                                <Button
-                                                    Margin="0,0,5,0"
-                                                    Padding="10,7"
-                                                    Command="{Binding DataContext.EditTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="ערוך"
-                                                    Style="{StaticResource OutlineButton}" />
-                                                <Button
-                                                    Padding="10,7"
-                                                    Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                    CommandParameter="{Binding}"
-                                                    Content="מחק"
-                                                    Style="{StaticResource SubtleButton}" />
-                                            </StackPanel>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                            </DataGrid.Columns>
-                        </DataGrid>
+                        <!--  Delivery Gantt  -->
+                        <Grid Visibility="{Binding IsDeliveryGantt, Converter={StaticResource BoolVisibility}}">
+                            <views:DeliveryGanttWindow DataContext="{Binding DeliveryGantt}" />
+                        </Grid>
+
+                        <!--  Activity  -->
                         <ScrollViewer
-                            x:Name="TaskCards"
                             HorizontalScrollBarVisibility="Disabled"
                             VerticalScrollBarVisibility="Auto"
-                            Visibility="Collapsed">
-                            <ItemsControl ItemsSource="{Binding Tasks}">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Margin="0,0,0,12" Style="{StaticResource PanelCard}">
-                                            <StackPanel>
-                                                <TextBlock
-                                                    FontSize="16"
-                                                    FontWeight="SemiBold"
-                                                    Text="{Binding Title}"
-                                                    TextWrapping="Wrap" />
-                                                <TextBlock
-                                                    Margin="0,6,0,0"
-                                                    Style="{StaticResource Caption}"
-                                                    Text="{Binding ProjectDisplay}" />
-                                                <TextBlock Margin="0,8,0,0" Text="{Binding AssignedTo}" />
-                                                <WrapPanel Margin="0,8,0,9">
-                                                    <Border Margin="0,0,6,0" Style="{StaticResource TaskWorkflowBadge}">
-                                                        <TextBlock Text="{Binding Status}" FontSize="12" FontWeight="SemiBold" />
+                            Visibility="{Binding IsActivity, Converter={StaticResource BoolVisibility}}">
+                            <StackPanel>
+                                <Border Style="{StaticResource PanelCard}">
+                                    <StackPanel>
+                                        <TextBlock
+                                            Margin="0,0,0,14"
+                                            FontSize="18"
+                                            FontWeight="SemiBold"
+                                            Text="היסטוריית פעולות" />
+                                        <ItemsControl ItemsSource="{Binding Activity}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border
+                                                        Padding="0,13"
+                                                        BorderBrush="{StaticResource Border}"
+                                                        BorderThickness="0,1,0,0">
+                                                        <StackPanel>
+                                                            <WrapPanel>
+                                                                <TextBlock
+                                                                    Margin="0,0,8,0"
+                                                                    FontWeight="SemiBold"
+                                                                    Text="{Binding Action}" />
+                                                                <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
+                                                            </WrapPanel>
+                                                            <TextBlock Margin="0,5,0,0" Style="{StaticResource Caption}">
+                                                                <Run Text="{Binding DisplayDate, Mode=OneWay}" /><Run Text="  |  " /><Run Text="{Binding Actor}" />
+                                                            </TextBlock>
+                                                        </StackPanel>
                                                     </Border>
-                                                    <Border Margin="0,0,6,0" Style="{StaticResource TaskBadge}">
-                                                        <TextBlock FontSize="11" Text="{Binding DeadlineStatus}" />
-                                                    </Border>
-                                                    <TextBlock
-                                                        Margin="8,0"
-                                                        VerticalAlignment="Center"
-                                                        Text="{Binding Priority}" />
-                                                    <TextBlock
-                                                        VerticalAlignment="Center"
-                                                        Foreground="{StaticResource Muted}"
-                                                        Text="{Binding DueDateText}" />
-                                                </WrapPanel>
-                                                <StackPanel Orientation="Horizontal">
-                                                    <Button
-                                                        Margin="0,0,8,0"
-                                                        Command="{Binding DataContext.EditTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"
-                                                        Content="עריכה"
-                                                        Style="{StaticResource OutlineButton}" />
-                                                    <Button
-                                                        Command="{Binding DataContext.DeleteTaskCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                        CommandParameter="{Binding}"
-                                                        Content="מחיקה"
-                                                        Style="{StaticResource SubtleButton}" />
-                                                </StackPanel>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                         </ScrollViewer>
                     </Grid>
-                </Grid>
 
-                <!--  Delivery Gantt  -->
-                <Grid Visibility="{Binding IsDeliveryGantt, Converter={StaticResource BoolVisibility}}">
-                    <views:DeliveryGanttWindow DataContext="{Binding DeliveryGantt}" />
-                </Grid>
+                    <Border
+                        Grid.Row="2"
+                        Padding="24,10"
+                        Background="White"
+                        BorderBrush="{StaticResource Border}"
+                        BorderThickness="0,1,0,0">
+                        <DockPanel LastChildFill="True">
 
-                <!--  Activity  -->
-                <ScrollViewer
-                    HorizontalScrollBarVisibility="Disabled"
-                    VerticalScrollBarVisibility="Auto"
-                    Visibility="{Binding IsActivity, Converter={StaticResource BoolVisibility}}">
-                    <StackPanel>
-                        <Border Style="{StaticResource PanelCard}">
-                            <StackPanel>
-                                <TextBlock
-                                    Margin="0,0,0,14"
-                                    FontSize="18"
-                                    FontWeight="SemiBold"
-                                    Text="היסטוריית פעולות" />
-                                <ItemsControl ItemsSource="{Binding Activity}">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border
-                                                Padding="0,13"
-                                                BorderBrush="{StaticResource Border}"
-                                                BorderThickness="0,1,0,0">
-                                                <StackPanel>
-                                                    <WrapPanel>
-                                                        <TextBlock
-                                                            Margin="0,0,8,0"
-                                                            FontWeight="SemiBold"
-                                                            Text="{Binding Action}" />
-                                                        <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
-                                                    </WrapPanel>
-                                                    <TextBlock Margin="0,5,0,0" Style="{StaticResource Caption}">
-                                                        <Run Text="{Binding DisplayDate, Mode=OneWay}" /><Run Text="  |  " /><Run Text="{Binding Actor}" />
-                                                    </TextBlock>
-                                                </StackPanel>
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                FlowDirection="LeftToRight"
+                                FontSize="11"
+                                Foreground="{StaticResource Muted}"
+                                Text="{Binding DbPath}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTip="{Binding DbPath}" />
+                        </DockPanel>
+                    </Border>
+                </Grid>
             </Grid>
-
-            <Border
-                Grid.Row="2"
-                Padding="24,10"
-                Background="White"
-                BorderBrush="{StaticResource Border}"
-                BorderThickness="0,1,0,0">
-                <DockPanel LastChildFill="True">
-
-                    <TextBlock
-                        VerticalAlignment="Center"
-                        FlowDirection="LeftToRight"
-                        FontSize="11"
-                        Foreground="{StaticResource Muted}"
-                        Text="{Binding DbPath}"
-                        TextTrimming="CharacterEllipsis"
-                        ToolTip="{Binding DbPath}" />
-                </DockPanel>
-            </Border>
         </Grid>
-    </Grid>
+    </Border>
 </Window>

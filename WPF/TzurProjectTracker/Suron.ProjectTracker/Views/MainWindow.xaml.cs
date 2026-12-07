@@ -17,6 +17,7 @@ public partial class MainWindow : Window
 {
     private readonly ProjectRepository _repository;
     private readonly MainViewModel _vm;
+    private bool _backupInProgress;
 
     public MainWindow(ProjectRepository repository)
     {
@@ -32,6 +33,10 @@ public partial class MainWindow : Window
         _vm.BackupRequested += Backup;
         _vm.DatabaseSettingsRequested += OpenDatabaseSettings;
         Loaded += (_, _) => UpdateResponsiveLayout();
+        Closing += (_, e) =>
+        {
+            if (_backupInProgress) e.Cancel = true;
+        };
         Closed += (_, _) => AppLog.Info("UI.MainWindow", "Main window closed");
         AppLog.Info("UI.MainWindow", "Main window initialized");
     }
@@ -130,29 +135,47 @@ public partial class MainWindow : Window
         });
     }
 
-    private void Backup()
+    private async void Backup()
     {
+        if (_backupInProgress) return;
         AppLog.Info("UI.Backup", "Destination selection requested");
-        var picker = new SaveFileDialog
+        try
         {
-            Title = "בחר מיקום לגיבוי SQLite",
-            Filter = "SQLite database (*.db)|*.db",
-            FileName = $"suron_projects_{DateTime.Now:yyyyMMdd_HHmm}.db",
-            OverwritePrompt = true
-        };
-        if (picker.ShowDialog(this) != true)
-        {
-            AppLog.Info("UI.Backup", "Backup cancelled");
-            return;
-        }
-        AppLog.Info("UI.Backup", $"Destination selected; path={picker.FileName}");
-        TryAction(() =>
-        {
-            _repository.Backup(picker.FileName);
+            var picker = new SaveFileDialog
+            {
+                Title = "בחר קובץ חדש לגיבוי SQLite",
+                Filter = "SQLite database (*.db)|*.db",
+                DefaultExt = ".db",
+                AddExtension = true,
+                FileName = $"suron_projects_{DateTime.Now:yyyyMMdd_HHmmss}.db",
+                OverwritePrompt = false
+            };
+            if (picker.ShowDialog(this) != true)
+            {
+                AppLog.Info("UI.Backup", "Backup cancelled");
+                return;
+            }
+            AppLog.Info("UI.Backup", $"Destination selected; path={picker.FileName}");
+            _backupInProgress = true;
+            IsEnabled = false;
+            try
+            {
+                await Task.Run(() => _repository.Backup(picker.FileName));
+            }
+            finally
+            {
+                IsEnabled = true;
+                _backupInProgress = false;
+            }
             AppLog.Info("UI.Backup", "Backup completed");
             MessageBox.Show(this, "קובץ הגיבוי נוצר בהצלחה.",
                 "גיבוי", MessageBoxButton.OK, MessageBoxImage.Information);
-        });
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Backup", "Backup failed", ex);
+            MessageBox.Show(this, ex.Message, "שגיאה בגיבוי", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void OpenDatabaseSettings()
@@ -168,7 +191,7 @@ public partial class MainWindow : Window
                 MessageBox.Show(this,
                     "הנתיב החדש נשמר בקובץ App.config.\n" +
                     "מסד הנתונים הנוכחי יישאר בשימוש עד לסגירה והפעלה מחדש של היישום.",
-                    "הגדרות מסד נתונים", MessageBoxButton.OK, MessageBoxImage.Information);
+                    "ניהול מסד נתונים", MessageBoxButton.OK, MessageBoxImage.Information);
             }
         });
     }

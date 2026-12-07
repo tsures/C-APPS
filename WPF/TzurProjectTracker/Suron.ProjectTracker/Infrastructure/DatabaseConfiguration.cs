@@ -96,7 +96,7 @@ public sealed class DatabaseConfiguration
             ConfigurationUserLevel.None);
     }
 
-    private static void ValidateDatabase(string databasePath)
+    internal static void ValidateDatabase(string databasePath)
     {
         using var operation = AppLog.Begin("Configuration.ValidateDatabase", $"databasePath={databasePath}");
         try

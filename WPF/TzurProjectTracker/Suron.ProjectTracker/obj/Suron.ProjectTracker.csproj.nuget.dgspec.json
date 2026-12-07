@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\zur\\source\\SuronProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj": {}
+    "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj": {}
   },
   "projects": {
-    "C:\\Users\\zur\\source\\SuronProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj": {
+    "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\zur\\source\\SuronProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
+        "projectUniqueName": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
         "projectName": "Suron.ProjectTracker",
-        "projectPath": "C:\\Users\\zur\\source\\SuronProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
+        "projectPath": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
         "packagesPath": "C:\\Users\\zur\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\zur\\source\\SuronProjectTracker\\Suron.ProjectTracker\\obj\\",
+        "outputPath": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages",

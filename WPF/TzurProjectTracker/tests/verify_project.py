@@ -63,7 +63,7 @@ print('Starter SQLite checks OK: 10 projects, 2 active, 2 preserved notes, CRUD 
 source=(APP/'Data'/'ProjectRepository.cs').read_text('utf8')
 assert 'LastInsertRowId' not in source
 assert 'SELECT last_insert_rowid()' in source
-assert 'source.BackupDatabase(backup)' in source
+assert 'source.BackupDatabase(backup)' in (APP/'Data'/'DatabaseManagementService.cs').read_text('utf8')
 assert 'tx.Commit()' in source
 layout=(APP/'Views'/'MainWindow.xaml.cs').read_text('utf8')
 for token in ('ActualWidth < 1100','ActualWidth < 800','ActualWidth < 720'):

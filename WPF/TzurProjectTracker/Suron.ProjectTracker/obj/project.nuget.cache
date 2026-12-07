@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "qx65gMDURmY=",
+  "dgSpecHash": "rcDZZ6D0qjw=",
   "success": true,
-  "projectFilePath": "C:\\Users\\zur\\source\\SuronProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
+  "projectFilePath": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\zur\\.nuget\\packages\\closedxml\\0.104.2\\closedxml.0.104.2.nupkg.sha512",
     "C:\\Users\\zur\\.nuget\\packages\\closedxml.parser\\1.2.0\\closedxml.parser.1.2.0.nupkg.sha512",

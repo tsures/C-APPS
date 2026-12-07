@@ -1,4 +1,4 @@
-# Tzur Project Tracker — WPF / SQLite
+# Suron Project Tracker — WPF / SQLite
 
 Windows desktop project and task tracker built from `Production_Work_Tracker_NO_MACRO.xlsx`.
 Hebrew interface with right-to-left layout, responsive window sizes, and a local SQLite database.

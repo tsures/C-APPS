@@ -11,7 +11,7 @@ public sealed class ProjectRepository
 {
     public string DatabasePath { get; } = new DatabaseConfiguration().GetDatabasePath();
 
-    private static readonly string SqlSchema = """
+    internal static readonly string SqlSchema = """
         CREATE TABLE IF NOT EXISTS Customers (
             Id INTEGER PRIMARY KEY AUTOINCREMENT,
             Name TEXT NOT NULL COLLATE NOCASE UNIQUE
@@ -578,15 +578,8 @@ public sealed class ProjectRepository
         using var operation = AppLog.Begin("Repository.Backup", $"destination={destination}");
         try
         {
-            if (Path.GetFullPath(destination).Equals(Path.GetFullPath(DatabasePath), StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("בחר נתיב גיבוי שונה מקובץ בסיס הנתונים.");
-            operation.Stage = "opening source database";
-            using var source = Open();
-            using var backup = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = destination }.ToString());
-            operation.Stage = "opening destination database";
-            backup.Open();
-            operation.Stage = "copying database using SQLite backup API";
-            source.BackupDatabase(backup);
+            operation.Stage = "creating verified SQLite snapshot";
+            DatabaseManagementService.CopyDatabase(DatabasePath, destination);
             operation.Complete("SQLite backup completed");
         }
         catch (Exception ex)

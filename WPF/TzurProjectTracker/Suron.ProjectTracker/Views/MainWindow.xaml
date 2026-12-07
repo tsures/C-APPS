@@ -65,22 +65,18 @@
             Grid.Column="0"
             Background="{StaticResource Sidebar}">
             <DockPanel LastChildFill="True">
-                <StackPanel Margin="22,34,22,40" DockPanel.Dock="Top">
-                    <TextBlock
-                        HorizontalAlignment="Right"
-                        FlowDirection="LeftToRight"
-                        FontSize="24"
-                        FontWeight="Bold"
-                        Foreground="White"
-                        Text="SURON" />
-                    <TextBlock
-                        Margin="0,2,0,0"
-                        HorizontalAlignment="Right"
-                        FlowDirection="LeftToRight"
-                        FontSize="11"
-                        Foreground="#9DB3D4"
-                        Text="PROJECT TRACKER" />
-                </StackPanel>
+                <Image
+                    MaxWidth="96"
+                    MaxHeight="96"
+                    Margin="22,20,22,24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    AutomationProperties.Name="Tzur Project Tracker"
+                    DockPanel.Dock="Top"
+                    FlowDirection="LeftToRight"
+                    Source="/Suron.ProjectTracker;component/Assets/zur-project-tracker.png"
+                    Stretch="Uniform"
+                    StretchDirection="DownOnly" />
                 <StackPanel Margin="16,0,16,20" DockPanel.Dock="Bottom">
                     <Border
                         Height="1"
@@ -123,6 +119,11 @@
                         CommandParameter="Activity"
                         Content="◷     יומן פעילות"
                         Style="{StaticResource NavButton}" />
+                    <Button
+                        HorizontalContentAlignment="Right"
+                        Command="{Binding DatabaseSettingsCommand}"
+                        Content="⚙     ניהול מסד נתונים"
+                        Style="{StaticResource NavButton}" />
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -142,6 +143,18 @@
                 BorderThickness="0,0,0,1">
                 <StackPanel>
                     <DockPanel LastChildFill="True">
+                        <Image
+                            Width="40"
+                            Height="40"
+                            Margin="0,0,12,0"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="Tzur Project Tracker"
+                            DockPanel.Dock="Left"
+                            FlowDirection="LeftToRight"
+                            Source="/Suron.ProjectTracker;component/Assets/zur-project-tracker.png"
+                            Stretch="Uniform"
+                            StretchDirection="DownOnly"
+                            Visibility="{Binding Visibility, ElementName=MobileNavigationContainer, Mode=OneWay}" />
                         <WrapPanel
                             x:Name="DesktopHeaderButtons"
                             VerticalAlignment="Center"
@@ -157,14 +170,6 @@
                                 Command="{Binding RefreshCommand}"
                                 Content="רענון"
                                 Style="{StaticResource SubtleButton}" />
-                            <Button
-                                MinHeight="30"
-                                Margin="12,0,0,0"
-                                Padding="12,6"
-                                Command="{Binding DatabaseSettingsCommand}"
-                                Content="הגדרות מסד נתונים"
-                                DockPanel.Dock="Left"
-                                Style="{StaticResource OutlineButton}" />
                         </WrapPanel>
                         <StackPanel Margin="0,0,10,0" VerticalAlignment="Center">
                             <TextBlock Style="{StaticResource Heading}" Text="{Binding PageTitle}" />
@@ -189,6 +194,10 @@
                             Style="{StaticResource SubtleButton}" />
                     </WrapPanel>
                     <Grid x:Name="MobileNavigationContainer" Margin="0,12,0,0" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
                         <ComboBox
                             x:Name="MobileNavigation"
                             VerticalAlignment="Center"
@@ -200,6 +209,9 @@
                             <ComboBoxItem Content="משימות שוטפות" Tag="Tasks" />
                             <ComboBoxItem Content="יומן פעילות" Tag="Activity" />
                         </ComboBox>
+                        <Button Grid.Column="1" Margin="10,0,0,0"
+                                Command="{Binding DatabaseSettingsCommand}"
+                                Content="ניהול מסד נתונים" Style="{StaticResource OutlineButton}" />
                     </Grid>
                 </StackPanel>
             </Border>

@@ -18,6 +18,8 @@
   <ItemGroup>
     <EmbeddedResource Include="Reports\*.html" LogicalName="Suron.ProjectTracker.Reports.%(Filename)%(Extension)" />
     <Content Include="Assets\starter.db" CopyToOutputDirectory="PreserveNewest" />
+    <None Remove="Assets\zur-project-tracker.png" />
+    <Resource Include="Assets\zur-project-tracker.png" />
     <None Update="App.config" CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>

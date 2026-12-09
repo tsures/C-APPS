@@ -268,7 +268,8 @@ public sealed class MainViewModel : ObservableObject
     private bool MatchesProjectSearch(ProjectRecord p, string term) =>
         (!OnlyActive || p.IsActive) &&
         (term.Length == 0 || new[] {p.Code, p.Name, p.CustomerName, p.SuronPartNumber,
-            p.CustomerPartNumber, p.Status, p.CustomerOrderNumber, p.SuronOrderNumber}
+            p.CustomerPartNumber, p.Status, p.CustomerOrderNumber, p.SuronOrderNumber,
+            p.ProjectRole, p.MasterProjectLabel}
             .Any(s => s.Contains(term, StringComparison.OrdinalIgnoreCase)));
 
     private void FilterProjects()

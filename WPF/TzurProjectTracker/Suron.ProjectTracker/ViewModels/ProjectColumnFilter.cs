@@ -30,6 +30,7 @@ public sealed class ProjectColumnFilter : ObservableObject
     [
         new(nameof(ProjectRecord.Code), "מזהה", p => p.Code),
         new(nameof(ProjectRecord.DisplayTitle), "פרויקט / עבודה", p => p.DisplayTitle),
+        new(nameof(ProjectRecord.ProjectRole), "סוג פרויקט", p => p.ProjectRole),
         new(nameof(ProjectRecord.CustomerName), "לקוח", p => p.CustomerName),
         new(nameof(ProjectRecord.SuronPartNumber), "מק״ט צורון", p => p.SuronPartNumber),
         new(nameof(ProjectRecord.Status), "סטטוס ייצור", p => p.Status),

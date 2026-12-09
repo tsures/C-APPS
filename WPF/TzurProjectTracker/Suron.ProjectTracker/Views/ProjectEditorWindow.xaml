@@ -28,11 +28,17 @@
                     Style="{StaticResource Heading}"
                     Text="{Binding DisplayTitle}"
                     TextTrimming="CharacterEllipsis" />
-                <TextBlock
-                    x:Name="ProjectCodeHeader"
-                    Margin="0,5,0,0"
-                    Style="{StaticResource Caption}"
-                    Text="{Binding Code}" />
+                <WrapPanel Margin="0,5,0,0" VerticalAlignment="Center">
+                    <TextBlock
+                        x:Name="ProjectCodeHeader"
+                        Margin="0,0,9,0"
+                        VerticalAlignment="Center"
+                        Style="{StaticResource Caption}"
+                        Text="{Binding Code}" />
+                    <Border x:Name="HierarchyHeaderBadge" Padding="9,4" CornerRadius="5" Background="{StaticResource Canvas}">
+                        <TextBlock x:Name="HierarchyHeaderText" FontSize="12" FontWeight="SemiBold" />
+                    </Border>
+                </WrapPanel>
             </StackPanel>
         </Border>
         <ScrollViewer
@@ -117,6 +123,64 @@
                                     IsChecked="{Binding IsActive, Mode=TwoWay}" />
                             </StackPanel>
                         </UniformGrid>
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <TextBlock FontSize="18" FontWeight="SemiBold" Text="קשרי פרויקטים" />
+                        </DockPanel>
+                        <TextBlock x:Name="HierarchyNotice" Margin="0,0,0,12" Style="{StaticResource Caption}" TextWrapping="Wrap" />
+                        <CheckBox x:Name="NewMasterCheck" Click="NewMasterCheck_Click" Margin="0,0,0,4"
+                                  Content="הגדר כפרויקט אב בעת השמירה" Visibility="Collapsed" />
+                        <Button x:Name="ToggleMasterButton" Click="ToggleMaster_Click" HorizontalAlignment="Right"
+                                Style="{StaticResource OutlineButton}" Visibility="Collapsed" />
+                        <StackPanel x:Name="ChildOfPanel" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="פרויקט האב המשויך" />
+                            <Border Padding="10" Background="{StaticResource SoftAccent}" CornerRadius="6" Margin="0,0,0,8">
+                                <TextBlock x:Name="MasterProjectLabelText" FontWeight="SemiBold" TextWrapping="Wrap" />
+                            </Border>
+                            <Button Click="DetachFromMaster_Click" Content="הסר שיוך לפרויקט האב" HorizontalAlignment="Right"
+                                    Style="{StaticResource OutlineButton}" />
+                        </StackPanel>
+                        <StackPanel x:Name="MasterChildrenPanel" Visibility="Collapsed" Margin="0,16,0,0">
+                            <TextBlock x:Name="ChildCountText" Margin="0,0,0,10" FontWeight="SemiBold" FontSize="15" />
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="שיוך פרויקט עצמאי קיים" />
+                            <DockPanel Margin="0,0,0,12" LastChildFill="True">
+                                <Button x:Name="AssignChildButton" Click="AssignChild_Click" DockPanel.Dock="Left"
+                                        Margin="8,0,0,0" Content="+ שייך פרויקט" Style="{StaticResource PrimaryButton}"
+                                        IsEnabled="False" />
+                                <ComboBox x:Name="ChildCandidateBox" DisplayMemberPath="Label" IsTextSearchEnabled="True"
+                                          TextSearch.TextPath="Label" SelectionChanged="ChildCandidate_SelectionChanged" AutomationProperties.Name="בחירת פרויקט לשיוך" />
+                            </DockPanel>
+                            <TextBlock x:Name="NoChildrenText" Margin="0,0,0,10" Style="{StaticResource Caption}"
+                                       Text="טרם שויכו פרויקטי בן." TextWrapping="Wrap" />
+                            <DataGrid x:Name="ChildProjectsGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                                      CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="330"
+                                      MinHeight="72" HeadersVisibility="Column" SelectionMode="Single"
+                                      ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="מזהה" Binding="{Binding Code}" Width="85" />
+                                    <DataGridTextColumn Header="פרויקט בן" Binding="{Binding DisplayTitle}" Width="2*" MinWidth="145" />
+                                    <DataGridTextColumn Header="לקוח" Binding="{Binding CustomerName}" Width="*" MinWidth="105" />
+                                    <DataGridTextColumn Header="סטטוס ייצור" Binding="{Binding Status}" Width="130" />
+                                    <DataGridTextColumn Header="אספקה" Binding="{Binding DeliveryDateText}" Width="105" SortMemberPath="DeliveryDate" />
+                                    <DataGridTextColumn Header="פעילות" Binding="{Binding ActiveLabel}" Width="75" />
+                                    <DataGridTemplateColumn Header="פעולות" Width="135" CanUserSort="False">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal">
+                                                    <Button Padding="10,5" Margin="0,0,4,0" Click="OpenChild_Click" Content="פתח"
+                                                            AutomationProperties.Name="פתיחת פרויקט בן" Style="{StaticResource OutlineButton}" />
+                                                    <Button Padding="9,5" Click="DetachChild_Click" Content="נתק"
+                                                            AutomationProperties.Name="הסרת שיוך פרויקט בן" Style="{StaticResource SubtleButton}" />
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">

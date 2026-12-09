@@ -19,6 +19,10 @@ public sealed class ProjectRecord
     public DateTime? FollowUpDate { get; set; }
     public bool IsActive { get; set; } = true;
     public string OneNoteUrl { get; set; } = "";
+    public bool IsMaster { get; set; }
+    public long? MasterProjectId { get; set; }
+    public string MasterProjectLabel { get; set; } = "";
+    public string ProjectRole => IsMaster ? "פרויקט אב" : MasterProjectId.HasValue ? "פרויקט בן" : "פרויקט עצמאי";
     public string DisplayTitle => string.IsNullOrWhiteSpace(Name)
         ? (!string.IsNullOrWhiteSpace(SuronPartNumber) ? SuronPartNumber :
            !string.IsNullOrWhiteSpace(CustomerName) ? CustomerName : Code)
@@ -40,6 +44,7 @@ public sealed class TaskRecord
     public long? ProjectId { get; set; }
     public string ProjectCode { get; set; } = "";
     public string ProjectTitle { get; set; } = "";
+    public string ProjectRole { get; set; } = "—";
     public string Title { get; set; } = "";
     public string AssignedTo { get; set; } = "";
     public string Status { get; set; } = TrackingRules.TaskStarted;

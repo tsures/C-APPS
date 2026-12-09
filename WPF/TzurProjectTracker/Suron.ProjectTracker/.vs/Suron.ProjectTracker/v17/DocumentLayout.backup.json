@@ -1,12 +1,7 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\",
-  "Documents": [
-    {
-      "AbsoluteMoniker": "D:0:0:{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}|Suron.ProjectTracker.csproj|c:\\users\\zur\\mygit\\c-apps\\wpf\\tzurprojecttracker\\suron.projecttracker\\suron.projecttracker.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|",
-      "RelativeMoniker": "D:0:0:{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}|Suron.ProjectTracker.csproj|solutionrelative:suron.projecttracker.csproj||{04B8AB82-A572-4FEF-95CE-5222444B6B64}|"
-    }
-  ],
+  "Documents": [],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
@@ -14,7 +9,7 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": -1,
           "Children": [
             {
               "$type": "Bookmark",
@@ -27,18 +22,6 @@
             {
               "$type": "Bookmark",
               "Name": "ST:1154889702:0:{83107a3e-496a-485e-b455-16ddb978e55e}"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 0,
-              "Title": "Suron.ProjectTracker",
-              "DocumentMoniker": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
-              "RelativeDocumentMoniker": "Suron.ProjectTracker.csproj",
-              "ToolTip": "C:\\Users\\zur\\MyGIt\\C-APPS\\WPF\\TzurProjectTracker\\Suron.ProjectTracker\\Suron.ProjectTracker.csproj",
-              "RelativeToolTip": "Suron.ProjectTracker.csproj",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000758|",
-              "WhenOpened": "2026-12-07T08:06:18.671Z",
-              "EditorCaption": ""
             }
           ]
         }

@@ -487,6 +487,6 @@ public partial class MainWindow : Window
             ProjectsGrid.Columns[7].Visibility = ActualWidth < 1260 ? Visibility.Collapsed : Visibility.Visible;
         }
         if (TasksGrid.Columns.Count > 6)
-            TasksGrid.Columns[3].Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
+            TasksGrid.Columns[4].Visibility = ActualWidth < 1180 ? Visibility.Collapsed : Visibility.Visible;
     }
 }

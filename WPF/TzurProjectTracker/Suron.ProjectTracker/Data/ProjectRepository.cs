@@ -72,6 +72,49 @@ public sealed class ProjectRepository
             Actor TEXT NOT NULL DEFAULT '',
             CreatedAtUtc TEXT NOT NULL
         );
+        -- Additive migration: existing projects remain independent until explicitly linked.
+        CREATE TABLE IF NOT EXISTS ProjectMasters (
+            ProjectId INTEGER PRIMARY KEY REFERENCES Projects(Id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS ProjectChildren (
+            ChildProjectId INTEGER PRIMARY KEY REFERENCES Projects(Id) ON DELETE CASCADE,
+            MasterProjectId INTEGER NOT NULL REFERENCES ProjectMasters(ProjectId) ON DELETE RESTRICT,
+            CHECK (ChildProjectId <> MasterProjectId)
+        );
+        CREATE INDEX IF NOT EXISTS IX_ProjectChildren_Master ON ProjectChildren(MasterProjectId);
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectMasters_Insert
+        BEFORE INSERT ON ProjectMasters
+        WHEN NOT EXISTS (SELECT 1 FROM Projects WHERE Id=NEW.ProjectId)
+          OR EXISTS (SELECT 1 FROM ProjectChildren WHERE ChildProjectId=NEW.ProjectId)
+        BEGIN
+            SELECT RAISE(ABORT, 'פרויקט בן אינו יכול להיות פרויקט אב.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectChildren_Insert
+        BEFORE INSERT ON ProjectChildren
+        WHEN NOT EXISTS (SELECT 1 FROM Projects WHERE Id=NEW.ChildProjectId)
+          OR NOT EXISTS (SELECT 1 FROM ProjectMasters WHERE ProjectId=NEW.MasterProjectId)
+          OR EXISTS (SELECT 1 FROM ProjectMasters WHERE ProjectId=NEW.ChildProjectId)
+          OR NEW.ChildProjectId=NEW.MasterProjectId
+        BEGIN
+            SELECT RAISE(ABORT, 'שיוך פרויקטים אינו תקין. יש לבחור פרויקט אב ופרויקט עצמאי.');
+        END;
+        -- Roles and links are managed by explicit insert/delete operations.
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectMasters_Update
+        BEFORE UPDATE ON ProjectMasters
+        BEGIN
+            SELECT RAISE(ABORT, 'יש להסיר את השיוך הקיים לפני שינויו.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectChildren_Update
+        BEFORE UPDATE ON ProjectChildren
+        BEGIN
+            SELECT RAISE(ABORT, 'יש להסיר את השיוך הקיים לפני שינויו.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectMasters_Delete
+        BEFORE DELETE ON ProjectMasters
+        WHEN EXISTS (SELECT 1 FROM ProjectChildren WHERE MasterProjectId=OLD.ProjectId)
+        BEGIN
+            SELECT RAISE(ABORT, 'יש להסיר את שיוך כל פרויקטי הבן לפני ביטול פרויקט האב.');
+        END;
         CREATE INDEX IF NOT EXISTS IX_Projects_Active_FollowUp ON Projects(IsActive, FollowUpDate);
         CREATE INDEX IF NOT EXISTS IX_Projects_Customer ON Projects(CustomerId);
         CREATE INDEX IF NOT EXISTS IX_Tasks_Project_Due ON Tasks(ProjectId, DueDate);
@@ -164,8 +207,16 @@ public sealed class ProjectRepository
             cmd.CommandText = """
                 SELECT p.Id,p.Code,p.Name,COALESCE(c.Name,''),p.SuronPartNumber,p.CustomerPartNumber,
                        p.Quantity,p.Status,p.LastNote,p.CustomerOrderNumber,p.SuronOrderNumber,
-                       p.DeliveryDate,p.FollowUpDate,p.IsActive,p.OneNoteUrl
+                       p.DeliveryDate,p.FollowUpDate,p.IsActive,p.OneNoteUrl,
+                       CASE WHEN m.ProjectId IS NULL THEN 0 ELSE 1 END,h.MasterProjectId,
+                       CASE WHEN parent.Id IS NULL THEN '' ELSE parent.Code || ' · ' ||
+                           COALESCE(NULLIF(TRIM(parent.Name),''),NULLIF(TRIM(parent.SuronPartNumber),''),
+                                    NULLIF(TRIM(pc.Name),''),parent.Code) END
                 FROM Projects p LEFT JOIN Customers c ON c.Id=p.CustomerId
+                LEFT JOIN ProjectMasters m ON m.ProjectId=p.Id
+                LEFT JOIN ProjectChildren h ON h.ChildProjectId=p.Id
+                LEFT JOIN Projects parent ON parent.Id=h.MasterProjectId
+                LEFT JOIN Customers pc ON pc.Id=parent.CustomerId
                 ORDER BY p.IsActive DESC,p.Code COLLATE NOCASE
                 """;
             operation.Stage = "executing query";
@@ -181,7 +232,10 @@ public sealed class ProjectRepository
                 Status = reader.GetString(7), LastNote = reader.GetString(8),
                 CustomerOrderNumber = reader.GetString(9), SuronOrderNumber = reader.GetString(10),
                 DeliveryDate = ReadDate(reader, 11), FollowUpDate = ReadDate(reader, 12),
-                IsActive = reader.GetInt64(13) != 0, OneNoteUrl = reader.GetString(14)
+                IsActive = reader.GetInt64(13) != 0, OneNoteUrl = reader.GetString(14),
+                IsMaster = reader.GetInt64(15) != 0,
+                MasterProjectId = reader.IsDBNull(16) ? null : reader.GetInt64(16),
+                MasterProjectLabel = reader.GetString(17)
             });
             operation.Complete($"rows={results.Count}");
             return results;
@@ -204,9 +258,15 @@ public sealed class ProjectRepository
             cmd.CommandText = """
                 SELECT t.Id,t.Code,t.ProjectId,COALESCE(p.Code,''),
                        COALESCE(NULLIF(p.Name,''),NULLIF(p.SuronPartNumber,''),c.Name,''),
-                       t.Title,t.AssignedTo,t.Status,t.Priority,t.OpenDate,t.DueDate,t.LastNote
+                       t.Title,t.AssignedTo,t.Status,t.Priority,t.OpenDate,t.DueDate,t.LastNote,
+                       CASE WHEN p.Id IS NULL THEN '—'
+                            WHEN m.ProjectId IS NOT NULL THEN 'פרויקט אב'
+                            WHEN h.MasterProjectId IS NOT NULL THEN 'פרויקט בן'
+                            ELSE 'פרויקט עצמאי' END AS ProjectRole
                 FROM Tasks t LEFT JOIN Projects p ON p.Id=t.ProjectId
                 LEFT JOIN Customers c ON c.Id=p.CustomerId
+                LEFT JOIN ProjectMasters m ON m.ProjectId=p.Id
+                LEFT JOIN ProjectChildren h ON h.ChildProjectId=p.Id
                 ORDER BY CASE WHEN TRIM(t.Status) IN ('סיום','הושלם / נסגר') THEN 1 ELSE 0 END,
                          CASE WHEN t.DueDate IS NULL THEN 1 ELSE 0 END,t.DueDate,t.Code
                 """;
@@ -222,7 +282,7 @@ public sealed class ProjectRepository
                 Title = reader.GetString(5), AssignedTo = reader.GetString(6),
                 Status = TrackingRules.NormalizeTaskStatus(reader.GetString(7)), Priority = reader.GetString(8),
                 OpenDate = ReadDate(reader, 9), DueDate = ReadDate(reader, 10),
-                LastNote = reader.GetString(11)
+                LastNote = reader.GetString(11), ProjectRole = reader.GetString(12)
             });
             operation.Complete($"rows={results.Count}");
             return results;
@@ -300,7 +360,7 @@ public sealed class ProjectRepository
         }
     }
 
-    public void SaveProject(ProjectRecord project)
+    public void SaveProject(ProjectRecord project, bool createAsMaster = false)
     {
         using var operation = AppLog.Begin("Repository.SaveProject", $"id={project?.Id}; isNew={project?.Id == 0}");
         try
@@ -309,10 +369,92 @@ public sealed class ProjectRepository
             using var connection = Open();
             using var tx = connection.BeginTransaction();
             operation.Stage = "executing write and activity audit";
-            SaveProjectInternal(connection, tx, project, "ידני");
+            if (createAsMaster && project.Id != 0)
+                throw new InvalidOperationException("ניתן לסמן פרויקט חדש כפרויקט אב בשמירה הראשונה בלבד.");
+            // A new project and its initial role must be committed together. Keep the caller's
+            // unsaved Id/Code unchanged if either write fails.
+            var savedProject = project.Id == 0 ? project.Clone() : project;
+            SaveProjectInternal(connection, tx, savedProject, "ידני");
+            if (createAsMaster)
+            {
+                using var role = connection.CreateCommand();
+                role.Transaction = tx;
+                role.CommandText = "INSERT INTO ProjectMasters(ProjectId) VALUES($id)";
+                Set(role, "$id", savedProject.Id);
+                role.ExecuteNonQuery();
+                WriteActivity(connection, tx, "Project", savedProject.Id, "הגדרת פרויקט אב", savedProject.Code);
+            }
             operation.Stage = "committing transaction";
             tx.Commit();
+            project.Id = savedProject.Id;
+            project.Code = savedProject.Code;
+            if (createAsMaster) project.IsMaster = true;
             operation.Complete($"transaction committed; id={project.Id}; rows=1; isActive={project.IsActive}");
+        }
+        catch (Exception ex)
+        {
+            operation.Fail(ex);
+            throw;
+        }
+    }
+
+    /// <summary>Marks an independent project as a master, or removes the role after all children are detached.</summary>
+    public void SetMasterProject(long projectId, bool isMaster)
+    {
+        var sql = isMaster ? """
+            INSERT INTO ProjectMasters(ProjectId)
+            SELECT Id FROM Projects WHERE Id=$id
+              AND NOT EXISTS (SELECT 1 FROM ProjectMasters WHERE ProjectId=$id)
+              AND NOT EXISTS (SELECT 1 FROM ProjectChildren WHERE ChildProjectId=$id)
+            """ : """
+            DELETE FROM ProjectMasters WHERE ProjectId=$id
+              AND NOT EXISTS (SELECT 1 FROM ProjectChildren WHERE MasterProjectId=$id)
+            """;
+        ChangeHierarchy(projectId, null, sql,
+            isMaster ? "הגדרת פרויקט אב" : "ביטול הגדרת פרויקט אב",
+            isMaster ? "אפשר להגדיר רק פרויקט עצמאי כפרויקט אב. רענן את הנתונים ונסה שוב."
+                     : "יש להסיר את שיוך כל פרויקטי הבן לפני ביטול פרויקט האב.");
+    }
+
+    /// <summary>Links one existing independent project to an existing master.</summary>
+    public void AssignChildProject(long masterProjectId, long childProjectId) =>
+        ChangeHierarchy(childProjectId, masterProjectId, """
+            INSERT INTO ProjectChildren(ChildProjectId,MasterProjectId)
+            SELECT p.Id,m.ProjectId FROM Projects p
+            JOIN ProjectMasters m ON m.ProjectId=$master
+            WHERE p.Id=$id AND p.Id<>m.ProjectId
+              AND NOT EXISTS (SELECT 1 FROM ProjectMasters WHERE ProjectId=p.Id)
+              AND NOT EXISTS (SELECT 1 FROM ProjectChildren WHERE ChildProjectId=p.Id)
+            """, "שיוך פרויקט בן",
+            "ניתן לשייך רק פרויקט עצמאי לפרויקט אב קיים. ייתכן שהשיוך השתנה; רענן ונסה שוב.");
+
+    /// <summary>Removes a specific link, without deleting either project or its records.</summary>
+    public void DetachChildProject(long masterProjectId, long childProjectId) =>
+        ChangeHierarchy(childProjectId, masterProjectId, """
+            DELETE FROM ProjectChildren WHERE ChildProjectId=$id AND MasterProjectId=$master
+            """, "הסרת שיוך פרויקט בן", "השיוך כבר אינו קיים. רענן את הנתונים ונסה שוב.");
+
+    private void ChangeHierarchy(long projectId, long? masterProjectId, string sql, string action, string validationMessage)
+    {
+        using var operation = AppLog.Begin("Repository.ChangeHierarchy", $"projectId={projectId}; masterId={masterProjectId}; action={action}");
+        try
+        {
+            using var connection = Open();
+            using var tx = connection.BeginTransaction();
+            using var command = connection.CreateCommand();
+            command.Transaction = tx;
+            command.CommandText = sql;
+            Set(command, "$id", projectId);
+            if (masterProjectId.HasValue) Set(command, "$master", masterProjectId.Value);
+            if (command.ExecuteNonQuery() != 1) throw new InvalidOperationException(validationMessage);
+            var description = masterProjectId.HasValue
+                ? $"מזהה פרויקט בן: {projectId} · מזהה פרויקט אב: {masterProjectId}"
+                : $"מזהה פרויקט: {projectId}";
+            WriteActivity(connection, tx, "Project", projectId, action, description);
+            if (masterProjectId.HasValue)
+                WriteActivity(connection, tx, "Project", masterProjectId.Value, action, description);
+            tx.Commit();
+            operation.Complete("Hierarchy change committed");
         }
         catch (Exception ex)
         {

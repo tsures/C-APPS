@@ -35,6 +35,7 @@ public partial class ProjectEditorWindow : Window
         }
         QuantityBox.Text = _project.Quantity?.ToString(CultureInfo.CurrentCulture) ?? "";
         RefreshDetails();
+        RefreshHierarchy();
         Loaded += (_, _) => AdjustFields();
         Closing += (_, e) => { if (_isExporting) e.Cancel = true; };
     }
@@ -51,6 +52,165 @@ public partial class ProjectEditorWindow : Window
         foreach (var task in _repository.GetTasks().Where(t => t.ProjectId == _project.Id)) ProjectTasks.Add(task);
         foreach (var update in _repository.GetProjectUpdates(_project.Id)) Updates.Add(update);
         AppLog.Debug("UI.Project.RefreshDetails", $"projectId={_project.Id}; tasks={ProjectTasks.Count}; updates={Updates.Count}");
+    }
+
+    private void RefreshHierarchy()
+    {
+        bool isNew = _project.Id == 0;
+        NewMasterCheck.Visibility = isNew ? Visibility.Visible : Visibility.Collapsed;
+        ToggleMasterButton.Visibility = Visibility.Collapsed;
+        MasterChildrenPanel.Visibility = Visibility.Collapsed;
+        ChildOfPanel.Visibility = Visibility.Collapsed;
+        ChildCandidateBox.ItemsSource = null;
+        ChildProjectsGrid.ItemsSource = null;
+        if (isNew)
+        {
+            HierarchyNotice.Text = "ניתן לסמן פרויקט חדש כפרויקט אב. לאחר השמירה יהיה אפשר לשייך אליו פרויקטי בן קיימים.";
+            UpdateHierarchyHeader(NewMasterCheck.IsChecked == true ? "פרויקט אב (חדש)" : "פרויקט עצמאי", NewMasterCheck.IsChecked == true, false);
+            return;
+        }
+
+        var projects = _repository.GetProjects();
+        var current = projects.FirstOrDefault(p => p.Id == _project.Id)
+            ?? throw new InvalidOperationException("הפרויקט לא נמצא במסד הנתונים.");
+        // Do not replace the edit buffer: the user may have unsaved changes to project fields.
+        _project.IsMaster = current.IsMaster;
+        _project.MasterProjectId = current.MasterProjectId;
+        _project.MasterProjectLabel = current.MasterProjectLabel;
+        UpdateHierarchyHeader(current.ProjectRole, current.IsMaster, current.MasterProjectId.HasValue);
+        if (current.IsMaster)
+        {
+            var children = projects.Where(p => p.MasterProjectId == current.Id).ToList();
+            var candidates = projects.Where(p => p.Id != current.Id && !p.IsMaster && !p.MasterProjectId.HasValue).ToList();
+            HierarchyNotice.Text = "שיוך וניתוק פרויקטים נשמרים מיד, בנפרד משמירת פרטי העבודה. כל פרויקט בן שומר על הנתונים והמשימות שלו.";
+            ToggleMasterButton.Content = "בטל הגדרת פרויקט אב";
+            ToggleMasterButton.IsEnabled = children.Count == 0;
+            ToggleMasterButton.ToolTip = children.Count == 0 ? "החזר לפרויקט עצמאי" : "יש לנתק את כל פרויקטי הבן תחילה";
+            ToggleMasterButton.Visibility = Visibility.Visible;
+            ChildCountText.Text = $"פרויקטי בן ({children.Count})";
+            ChildCandidateBox.ItemsSource = candidates;
+            ChildCandidateBox.IsEnabled = candidates.Count != 0;
+            ChildCandidateBox.ToolTip = candidates.Count == 0 ? "אין פרויקטים עצמאיים זמינים לשיוך" : "בחר פרויקט עצמאי לשיוך";
+            ChildProjectsGrid.ItemsSource = children;
+            NoChildrenText.Visibility = children.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            ChildProjectsGrid.Visibility = children.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+            MasterChildrenPanel.Visibility = Visibility.Visible;
+        }
+        else if (current.MasterProjectId.HasValue)
+        {
+            HierarchyNotice.Text = "פרויקט בן אינו יכול לשמש כפרויקט אב. להסרת השיוך אין השפעה על פרטי העבודה או על משימותיה.";
+            MasterProjectLabelText.Text = current.MasterProjectLabel;
+            ChildOfPanel.Visibility = Visibility.Visible;
+        }
+        else
+        {
+            HierarchyNotice.Text = "פרויקט עצמאי. אפשר להגדיר אותו כפרויקט אב, או לשייך אותו מתוך כרטיס של פרויקט אב קיים. שינוי ההגדרה נשמר מיד.";
+            ToggleMasterButton.Content = "הגדר כפרויקט אב";
+            ToggleMasterButton.IsEnabled = true;
+            ToggleMasterButton.ToolTip = "אפשר לשייך לפרויקט זה פרויקטי בן";
+            ToggleMasterButton.Visibility = Visibility.Visible;
+        }
+    }
+
+    private void UpdateHierarchyHeader(string role, bool isMaster, bool isChild)
+    {
+        HierarchyHeaderText.Text = role;
+        HierarchyHeaderBadge.Background = (System.Windows.Media.Brush)FindResource(isMaster ? "Sidebar" : isChild ? "SoftAccent" : "Canvas");
+        HierarchyHeaderText.Foreground = isMaster ? System.Windows.Media.Brushes.White
+            : (System.Windows.Media.Brush)FindResource(isChild ? "Accent" : "Muted");
+    }
+
+    private void NewMasterCheck_Click(object sender, RoutedEventArgs e)
+    {
+        bool selected = NewMasterCheck.IsChecked == true;
+        UpdateHierarchyHeader(selected ? "פרויקט אב (חדש)" : "פרויקט עצמאי", selected, false);
+    }
+
+    private void ChildCandidate_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (AssignChildButton != null) AssignChildButton.IsEnabled = ChildCandidateBox?.SelectedItem is ProjectRecord;
+    }
+
+    private void ToggleMaster_Click(object sender, RoutedEventArgs e)
+    {
+        if (_project.Id == 0 || _project.MasterProjectId.HasValue) return;
+        RunHierarchyAction(() => _repository.SetMasterProject(_project.Id, !_project.IsMaster));
+    }
+
+    private void AssignChild_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_project.IsMaster || ChildCandidateBox.SelectedItem is not ProjectRecord child) return;
+        RunHierarchyAction(() => _repository.AssignChildProject(_project.Id, child.Id));
+    }
+
+    private void DetachChild_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ProjectRecord child } || !_project.IsMaster || child.MasterProjectId != _project.Id)
+            return;
+        if (ConfirmDetach(child.Label)) RunHierarchyAction(() => _repository.DetachChildProject(_project.Id, child.Id));
+    }
+
+    private void DetachFromMaster_Click(object sender, RoutedEventArgs e)
+    {
+        if (_project.MasterProjectId is not long masterId) return;
+        if (ConfirmDetach(_project.Label)) RunHierarchyAction(() => _repository.DetachChildProject(masterId, _project.Id));
+    }
+
+    private bool ConfirmDetach(string label) => MessageBox.Show(this,
+        $"להסיר את שיוך הפרויקט {label}?\nהפרויקט, משימותיו והיסטוריית העדכונים שלו לא יימחקו.",
+        "הסרת שיוך", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
+
+    private void OpenChild_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ProjectRecord child }) return;
+        try
+        {
+            // Reload before opening: a different editor may have updated or detached this child.
+            var current = _repository.GetProjects().FirstOrDefault(p => p.Id == child.Id && p.MasterProjectId == _project.Id);
+            if (current is null) throw new InvalidOperationException("שיוך הפרויקט השתנה. יש לרענן את הרשימה.");
+            var editor = new ProjectEditorWindow(_repository, current) { Owner = this };
+            editor.ShowDialog();
+            RefreshDetails();
+            RefreshHierarchy();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.OpenChild", $"Failed; masterId={_project.Id}; childId={child.Id}", ex);
+            MessageBox.Show(this, ex.Message, "פתיחת פרויקט בן", MessageBoxButton.OK, MessageBoxImage.Error);
+            TryRefreshHierarchy();
+        }
+    }
+
+    private void RunHierarchyAction(Action action)
+    {
+        bool saved = false;
+        try
+        {
+            action();
+            saved = true;
+            RefreshHierarchy();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.Hierarchy", $"Hierarchy operation failed; projectId={_project.Id}; saved={saved}", ex);
+            MessageBox.Show(this, saved ? $"השינוי נשמר, אך רענון הרשימה נכשל.\n{ex.Message}" : ex.Message,
+                "קשרי פרויקטים", MessageBoxButton.OK, MessageBoxImage.Error);
+            TryRefreshHierarchy();
+        }
+    }
+
+    private void TryRefreshHierarchy()
+    {
+        try { RefreshHierarchy(); }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.Hierarchy", $"Unable to refresh hierarchy; projectId={_project.Id}", ex);
+            // Hide actions based on potentially stale state until the editor is reopened.
+            ToggleMasterButton.Visibility = Visibility.Collapsed;
+            MasterChildrenPanel.Visibility = Visibility.Collapsed;
+            ChildOfPanel.Visibility = Visibility.Collapsed;
+            HierarchyNotice.Text = "לא ניתן לרענן את קשרי הפרויקט. יש לסגור ולפתוח שוב את הכרטיס.";
+        }
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
@@ -88,7 +248,7 @@ public partial class ProjectEditorWindow : Window
         _project.Status ??= "";
         try
         {
-            _repository.SaveProject(_project);
+            _repository.SaveProject(_project, createAsMaster: _project.Id == 0 && NewMasterCheck.IsChecked == true);
             AppLog.Info("UI.Project.Save", $"Project saved; projectId={_project.Id}");
             DialogResult = true;
         }

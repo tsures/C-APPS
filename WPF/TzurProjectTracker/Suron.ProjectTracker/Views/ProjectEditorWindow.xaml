@@ -205,6 +205,60 @@
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">
+                    <StackPanel x:Name="FileLinksPanel">
+                        <DockPanel Margin="0,0,0,12">
+                            <Button x:Name="AddFileLinkButton" Click="AddFileLink_Click" Content="+ הוסף קישור"
+                                    DockPanel.Dock="Left" Style="{StaticResource OutlineButton}" />
+                            <TextBlock x:Name="FileLinksHeading" VerticalAlignment="Center" FontSize="18"
+                                       FontWeight="SemiBold" Text="קבצים מקושרים" />
+                        </DockPanel>
+                        <TextBlock Margin="0,0,0,8" Style="{StaticResource Caption}"
+                                   Text="קישורים לקבצים מקומיים, ברשת או ב-SharePoint. שינויים בקישורים נשמרים בנפרד מפרטי הפרויקט."
+                                   TextWrapping="Wrap" />
+                        <TextBlock x:Name="NoFileLinksText" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                                   Text="טרם נוספו קישורים לקבצים." />
+                        <DataGrid x:Name="ProjectFileLinksGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                                  CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="310"
+                                  HeadersVisibility="Column" SelectionMode="Single" Visibility="Collapsed"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="קובץ / קישור" Width="2*" MinWidth="125" SortMemberPath="Target">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Target}" FlowDirection="LeftToRight" TextAlignment="Left"
+                                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Target}"
+                                                       VerticalAlignment="Center" Margin="6,0" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="תיאור" Width="*" MinWidth="90" SortMemberPath="Description">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Description}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Description}" VerticalAlignment="Center" Margin="6,0" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="פעולות" Width="166" CanUserSort="False">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Padding="9,5" Margin="0,0,4,0" Click="OpenFileLink_Click" Content="פתח"
+                                                        AutomationProperties.Name="פתח קובץ" Style="{StaticResource OutlineButton}" />
+                                                <Button Padding="8,5" Margin="0,0,4,0" Click="EditFileLink_Click" Content="ערוך"
+                                                        AutomationProperties.Name="ערוך קישור לקובץ" Style="{StaticResource SubtleButton}" />
+                                                <Button Padding="8,5" Click="DeleteFileLink_Click" Content="הסר"
+                                                        AutomationProperties.Name="הסר קישור לקובץ" ToolTip="הסרת הקישור בלבד, ללא מחיקת הקובץ"
+                                                        Style="{StaticResource SubtleButton}" Foreground="{StaticResource Danger}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,12">
                             <Button

@@ -233,3 +233,5 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Suron.ProjectTracker.pdb
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Suron.ProjectTracker.genruntimeconfig.cache
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\ref\Suron.ProjectTracker.dll
+C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ProjectFileLinkEditorWindow.baml
+C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ProjectFileLinkEditorWindow.g.cs

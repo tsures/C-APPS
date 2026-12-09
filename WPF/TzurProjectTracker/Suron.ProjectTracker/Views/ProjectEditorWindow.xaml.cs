@@ -18,6 +18,7 @@ public partial class ProjectEditorWindow : Window
     private readonly ProjectRepository _repository;
     private readonly ProjectRecord _project;
     private bool _isExporting;
+    private bool _isUpdatingFileLinks;
     public ObservableCollection<TaskRecord> ProjectTasks { get; } = [];
     public ObservableCollection<ProjectUpdateRecord> Updates { get; } = [];
 
@@ -37,13 +38,14 @@ public partial class ProjectEditorWindow : Window
         RefreshDetails();
         RefreshHierarchy();
         Loaded += (_, _) => AdjustFields();
-        Closing += (_, e) => { if (_isExporting) e.Cancel = true; };
+        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks) e.Cancel = true; };
     }
 
     private void RefreshDetails()
     {
         ProjectTasks.Clear();
         Updates.Clear();
+        RefreshFileLinks();
         if (_project.Id == 0)
         {
             AppLog.Debug("UI.Project.RefreshDetails", "Skipped for unsaved project");
@@ -359,6 +361,119 @@ public partial class ProjectEditorWindow : Window
             AppLog.Error("UI.Project.ExportPdf", $"PDF saved but shell open failed; projectId={snapshot.Id}", ex);
             MessageBox.Show(this, "הדוח נשמר בהצלחה, אך לא ניתן לפתוח אותו באופן אוטומטי.",
                 "פתיחת דוח", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void RefreshFileLinks()
+    {
+        var links = _project.Id == 0 ? new List<ProjectFileLinkRecord>() : _repository.GetProjectFileLinks(_project.Id);
+        DisplayFileLinks(links);
+    }
+
+    private void DisplayFileLinks(List<ProjectFileLinkRecord> links)
+    {
+        AddFileLinkButton.IsEnabled = _project.Id != 0;
+        FileLinksHeading.Text = $"קבצים מקושרים ({links.Count})";
+        NoFileLinksText.Text = _project.Id == 0 ? "יש לשמור את הפרויקט לפני הוספת קישורים לקבצים." : "טרם נוספו קישורים לקבצים.";
+        NoFileLinksText.Visibility = links.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        ProjectFileLinksGrid.ItemsSource = links;
+        ProjectFileLinksGrid.Visibility = links.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void AddFileLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (_project.Id == 0 || _isUpdatingFileLinks) return;
+        OpenFileLinkEditor(null);
+    }
+
+    private void EditFileLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isUpdatingFileLinks || sender is not FrameworkElement { DataContext: ProjectFileLinkRecord link } ||
+            link.ProjectId != _project.Id) return;
+        OpenFileLinkEditor(link);
+    }
+
+    private void OpenFileLinkEditor(ProjectFileLinkRecord? link)
+    {
+        bool saved = false;
+        try
+        {
+            var editor = new ProjectFileLinkEditorWindow(_repository, _project.Id, link) { Owner = this };
+            saved = editor.ShowDialog() == true;
+            if (saved) RefreshFileLinks();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.FileLink.Edit", $"projectId={_project.Id}; linkId={link?.Id}; saved={saved}", ex);
+            MessageBox.Show(this, saved ? $"הקישור נשמר, אך רענון הרשימה נכשל.\n{ex.Message}" : ex.Message,
+                "קישורים לקבצים", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void DeleteFileLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isUpdatingFileLinks || sender is not FrameworkElement { DataContext: ProjectFileLinkRecord link } ||
+            link.ProjectId != _project.Id) return;
+        if (MessageBox.Show(this, "להסיר את הקישור מהפרויקט? הקובץ עצמו לא יימחק.", "הסרת קישור",
+                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+
+        _isUpdatingFileLinks = true;
+        FileLinksPanel.IsEnabled = EditorActions.IsEnabled = false;
+        bool deleted = false;
+        try
+        {
+            await Task.Run(() => _repository.DeleteProjectFileLink(link.ProjectId, link.Id));
+            deleted = true;
+            var links = await Task.Run(() => _repository.GetProjectFileLinks(link.ProjectId));
+            DisplayFileLinks(links);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.FileLink.Delete", $"projectId={_project.Id}; linkId={link.Id}; deleted={deleted}", ex);
+            MessageBox.Show(this, deleted ? $"הקישור הוסר, אך רענון הרשימה נכשל.\n{ex.Message}" : ex.Message,
+                "קישורים לקבצים", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isUpdatingFileLinks = false;
+            FileLinksPanel.IsEnabled = EditorActions.IsEnabled = true;
+        }
+    }
+
+    private async void OpenFileLink_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: ProjectFileLinkRecord link } button ||
+            link.ProjectId != _project.Id) return;
+        if (!ProjectFileTarget.TryNormalize(link.Target, out var target))
+        {
+            MessageBox.Show(this, "הקישור אינו תקין או שסוג הכתובת אינו נתמך.", "פתיחת קובץ",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        button.IsEnabled = false;
+        try
+        {
+            await Task.Run(() =>
+            {
+                bool isWeb = target.StartsWith("https://", StringComparison.OrdinalIgnoreCase) ||
+                             target.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+                if (!isWeb && !File.Exists(target))
+                    throw new FileNotFoundException("הקובץ לא נמצא או שאינו נגיש. בדוק את הנתיב ואת הרשאות הגישה.");
+                using var process = Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+            });
+            AppLog.Info("UI.Project.FileLink.Open", $"projectId={link.ProjectId}; linkId={link.Id}");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.FileLink.Open", $"projectId={link.ProjectId}; linkId={link.Id}", ex);
+            if (IsLoaded)
+                MessageBox.Show(this, $"לא ניתן לפתוח את הקובץ או הקישור.\n{ex.Message}", "פתיחת קובץ",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            button.IsEnabled = true;
         }
     }
 

@@ -58,6 +58,14 @@ public sealed class TaskRecord
     public TaskRecord Clone() => (TaskRecord)MemberwiseClone();
 }
 
+public sealed class ProjectFileLinkRecord
+{
+    public long Id { get; set; }
+    public long ProjectId { get; set; }
+    public string Target { get; set; } = "";
+    public string Description { get; set; } = "";
+}
+
 public sealed class ProjectUpdateRecord
 {
     public long Id { get; set; }

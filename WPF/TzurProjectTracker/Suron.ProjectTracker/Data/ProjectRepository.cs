@@ -56,6 +56,13 @@ public sealed class ProjectRepository
             CreatedAtUtc TEXT NOT NULL,
             CreatedBy TEXT NOT NULL
         );
+        CREATE TABLE IF NOT EXISTS ProjectFileLinks (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ProjectId INTEGER NOT NULL REFERENCES Projects(Id) ON DELETE CASCADE,
+            Target TEXT NOT NULL CHECK (length(trim(Target)) > 0),
+            Description TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS IX_ProjectFileLinks_Project ON ProjectFileLinks(ProjectId,Id);
         CREATE TABLE IF NOT EXISTS TaskUpdates (
             Id INTEGER PRIMARY KEY AUTOINCREMENT,
             TaskId INTEGER NOT NULL REFERENCES Tasks(Id) ON DELETE CASCADE,
@@ -319,6 +326,102 @@ public sealed class ProjectRepository
             });
             operation.Complete($"rows={results.Count}");
             return results;
+        }
+        catch (Exception ex)
+        {
+            operation.Fail(ex);
+            throw;
+        }
+    }
+
+    public List<ProjectFileLinkRecord> GetProjectFileLinks(long projectId)
+    {
+        using var operation = AppLog.Begin("Repository.GetProjectFileLinks", $"projectId={projectId}", "DEBUG");
+        try
+        {
+            using var connection = Open();
+            using var cmd = connection.CreateCommand();
+            cmd.CommandText = """
+                SELECT Id,ProjectId,Target,Description FROM ProjectFileLinks
+                WHERE ProjectId=$project ORDER BY Id
+                """;
+            Set(cmd, "$project", projectId);
+            using var reader = cmd.ExecuteReader();
+            var results = new List<ProjectFileLinkRecord>();
+            while (reader.Read()) results.Add(new ProjectFileLinkRecord
+            {
+                Id = reader.GetInt64(0), ProjectId = reader.GetInt64(1),
+                Target = reader.GetString(2), Description = reader.GetString(3)
+            });
+            operation.Complete($"rows={results.Count}");
+            return results;
+        }
+        catch (Exception ex)
+        {
+            operation.Fail(ex);
+            throw;
+        }
+    }
+
+    public void SaveProjectFileLink(ProjectFileLinkRecord link)
+    {
+        ArgumentNullException.ThrowIfNull(link);
+        using var operation = AppLog.Begin("Repository.SaveProjectFileLink", $"projectId={link.ProjectId}; linkId={link.Id}");
+        try
+        {
+            if (link.ProjectId <= 0 || link.Id < 0 || !ProjectFileTarget.TryNormalize(link.Target, out var target))
+                throw new ArgumentException("יש לבחור פרויקט שמור ונתיב קובץ מלא או קישור HTTP/HTTPS תקין.");
+            bool isNew = link.Id == 0;
+            var description = link.Description?.Trim() ?? "";
+            using var connection = Open();
+            using var tx = connection.BeginTransaction();
+            using var cmd = connection.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = isNew ? """
+                INSERT INTO ProjectFileLinks(ProjectId,Target,Description)
+                VALUES($project,$target,$description)
+                """ : """
+                UPDATE ProjectFileLinks SET Target=$target,Description=$description
+                WHERE Id=$id AND ProjectId=$project
+                """;
+            Set(cmd, "$project", link.ProjectId);
+            Set(cmd, "$target", target);
+            Set(cmd, "$description", description);
+            if (!isNew) Set(cmd, "$id", link.Id);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("הקישור לא נמצא בפרויקט זה. יש לרענן את הרשימה.");
+            // The link and audit entry commit together. Avoid recording potentially sensitive URLs.
+            WriteActivity(connection, tx, "Project", link.ProjectId,
+                isNew ? "הוספת קישור לקובץ" : "עדכון קישור לקובץ", "עדכון קישורי הפרויקט");
+            tx.Commit();
+            operation.Complete("transaction committed");
+        }
+        catch (Exception ex)
+        {
+            operation.Fail(ex);
+            throw;
+        }
+    }
+
+    public void DeleteProjectFileLink(long projectId, long linkId)
+    {
+        using var operation = AppLog.Begin("Repository.DeleteProjectFileLink", $"projectId={projectId}; linkId={linkId}");
+        try
+        {
+            using var connection = Open();
+            using var tx = connection.BeginTransaction();
+            using var cmd = connection.CreateCommand();
+            cmd.Transaction = tx;
+            cmd.CommandText = """
+                DELETE FROM ProjectFileLinks WHERE Id=$id AND ProjectId=$project
+                """;
+            Set(cmd, "$project", projectId);
+            Set(cmd, "$id", linkId);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("הקישור לא נמצא בפרויקט זה. יש לרענן את הרשימה.");
+            WriteActivity(connection, tx, "Project", projectId, "מחיקת קישור לקובץ", $"מזהה קישור: {linkId}");
+            tx.Commit();
+            operation.Complete("transaction committed");
         }
         catch (Exception ex)
         {

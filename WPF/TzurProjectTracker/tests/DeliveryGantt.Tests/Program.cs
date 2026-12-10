@@ -42,3 +42,35 @@ var weekRows = week.CreateRows(projects);
 Check(weekRows.Select(r => r.Project.Code).SequenceEqual(new[] { "W-004", "W-005" }), "Cross-month week includes both months and inactive projects");
 Check(weekRows[1].DeliveryStatus == "לא רלוונטי" && weekRows.All(r => r.Cells.Count == 7), "Inactive status and weekly cells");
 Check(leap.CreateRows(projects).Count == 0, "Empty period");
+
+// Master/child calendar must preserve complete groups and both independent milestones.
+ProjectRecord[] hierarchy =
+[
+    new() { Id = 3, Code = "C-002", MasterProjectId = 1, FollowUpDate = new DateTime(2026, 11, 27, 23, 59, 0) },
+    new() { Id = 5, Code = "S-001", DeliveryDate = today, FollowUpDate = today },
+    new() { Id = 4, Code = "M-002", IsMaster = true },
+    new() { Id = 2, Code = "C-001", MasterProjectId = 1, DeliveryDate = new DateTime(2026, 12, 1) },
+    new() { Id = 1, Code = "M-001", IsMaster = true, DeliveryDate = today, FollowUpDate = today },
+    new() { Id = 6, Code = "C-003", MasterProjectId = 1 },
+    new() { Id = 7, Code = "M-003", IsMaster = true, IsActive = false, DeliveryDate = today }
+];
+var hierarchyRows = month.CreateHierarchyRows(hierarchy);
+Check(hierarchyRows.Select(r => r.Project.Id).SequenceEqual(new long[] { 1, 2, 3, 6, 4, 7 }),
+    "Master groups contain only their own children, including undated and out-of-period rows");
+Check(hierarchyRows.All(r => r.IsHierarchy) && hierarchyRows[0].IsMaster && hierarchyRows[1].IsChild,
+    "Master and child rows are explicitly distinguished");
+Check(hierarchyRows[0].Cells.Single(c => c.Day.Date == today) is { IsDelivery: true, IsFollowUp: true },
+    "Two same-day milestones are independent");
+Check(hierarchyRows[2].Cells.Single(c => c.IsFollowUp).Day.Date == today &&
+    !hierarchyRows[2].Cells.Any(c => c.IsDelivery), "Follow-up-only milestone and date normalization");
+Check(!hierarchyRows[1].Cells.Any(c => c.IsDelivery || c.IsFollowUp) &&
+    !hierarchyRows[3].Cells.Any(c => c.IsDelivery || c.IsFollowUp), "Outside-period and undated rows have no invented milestones");
+Check(week.CreateHierarchyRows(hierarchy).Single(r => r.Project.Id == 2).Cells.Single(c => c.IsDelivery).Day.Date == new DateTime(2026, 12, 1),
+    "Cross-month weekly delivery milestone");
+Check(month.CreateHierarchyRows(hierarchy, p => p.Id == 3).Select(r => r.Project.Id).SequenceEqual(new long[] { 1, 2, 3, 6 }),
+    "Searching a child keeps its master and siblings");
+Check(month.CreateHierarchyRows(hierarchy, p => p.Id == 4).Single().Project.Id == 4,
+    "Searching a childless master preserves its row");
+Check(month.CreateHierarchyRows(hierarchy, p => p.Id == 5).Count == 0, "Standalone search never introduces standalone rows");
+Check(month.CreateHierarchyRows(Array.Empty<ProjectRecord>()).Count == 0, "Empty hierarchy");
+Check(month.CreateRows(hierarchy).All(r => !r.IsHierarchy && !r.Cells.Any(c => c.IsFollowUp)), "Existing delivery-only view remains unchanged");

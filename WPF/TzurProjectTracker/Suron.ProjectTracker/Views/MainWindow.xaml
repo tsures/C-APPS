@@ -274,6 +274,12 @@
                             <Button
                                 HorizontalContentAlignment="Right"
                                 Command="{Binding NavigateCommand}"
+                                CommandParameter="MasterGantt"
+                                Content="▥     גאנט פרויקטי אב"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding NavigateCommand}"
                                 CommandParameter="Tasks"
                                 Content="☑     משימות שוטפות"
                                 Style="{StaticResource NavButton}" />
@@ -370,6 +376,7 @@
                                     <ComboBoxItem Content="סקירה כללית" Tag="Dashboard" />
                                     <ComboBoxItem Content="פרויקטים ועבודות" Tag="Projects" />
                                     <ComboBoxItem Content="לוח אספקות (Gantt)" Tag="DeliveryGantt" />
+                                    <ComboBoxItem Content="גאנט פרויקטי אב" Tag="MasterGantt" />
                                     <ComboBoxItem Content="משימות שוטפות" Tag="Tasks" />
                                     <ComboBoxItem Content="יומן פעילות" Tag="Activity" />
                                 </ComboBox>
@@ -1075,6 +1082,11 @@
                         <!--  Delivery Gantt  -->
                         <Grid Visibility="{Binding IsDeliveryGantt, Converter={StaticResource BoolVisibility}}">
                             <views:DeliveryGanttWindow DataContext="{Binding DeliveryGantt}" />
+                        </Grid>
+
+                        <!-- Master/child Gantt: separate calendar state, shared view. -->
+                        <Grid Visibility="{Binding IsMasterGantt, Converter={StaticResource BoolVisibility}}">
+                            <views:DeliveryGanttWindow DataContext="{Binding MasterGantt}" />
                         </Grid>
 
                         <!--  Activity  -->

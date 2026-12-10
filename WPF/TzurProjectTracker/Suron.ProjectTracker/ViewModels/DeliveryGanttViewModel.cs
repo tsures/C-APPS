@@ -28,9 +28,10 @@ public sealed class DeliveryGanttViewModel : ObservableObject
     private string _searchText = "";
     private long _projectRevision;
 
-    public DeliveryGanttViewModel(ProjectRepository repository)
+    public DeliveryGanttViewModel(ProjectRepository repository, bool isHierarchy = false)
     {
         _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        IsHierarchy = isHierarchy;
         _selectedDate = _anchorDate;
         _period = new DeliveryCalendarPeriod(_anchorDate, false, DateTime.Today);
         _previousCommand = new RelayCommand(_ => MovePeriod(-1), _ => _period.Start > DateTime.MinValue.Date);
@@ -61,15 +62,24 @@ public sealed class DeliveryGanttViewModel : ObservableObject
     public bool IsMonthly => !_isWeekly;
     public string PeriodTitle => _period.Title;
     public IReadOnlyList<DeliveryCalendarDay> Days => _period.Days;
-    public string VisibleCountText => $"{Rows.Count} פרויקטים בתקופה";
-    public string UndatedCountText => $"{_undatedCount} פרויקטים ללא תאריך אספקה";
+    public bool IsHierarchy { get; }
+    public bool IsDeliveryOnly => !IsHierarchy;
+    public string DateColumnHeader => IsHierarchy ? "אספקה / מעקב" : "תאריך / מצב אספקה";
+    public string GridAutomationName => IsHierarchy ? "גאנט פרויקטי אב ובן" : "לוח תאריכי אספקה לפרויקטים";
+    public string VisibleCountText => IsHierarchy
+        ? $"{Rows.Count(r => r.IsMaster)} פרויקטי אב · {Rows.Count(r => r.IsChild)} פרויקטי בן"
+        : $"{Rows.Count} פרויקטים בתקופה";
+    public string UndatedCountText => IsHierarchy
+        ? $"{_undatedCount} פרויקטים ללא תאריכים"
+        : $"{_undatedCount} פרויקטים ללא תאריך אספקה";
     public bool HasError => !string.IsNullOrEmpty(ErrorMessage);
     public bool IsEmpty => _hasLoaded && !IsBusy && !HasError && Rows.Count == 0;
-    public string EmptyTitle => string.IsNullOrWhiteSpace(SearchText)
-        ? "אין אספקות בתקופה זו" : "לא נמצאו פרויקטים תואמים בתקופה זו";
-    public string EmptyDescription => string.IsNullOrWhiteSpace(SearchText)
-        ? "בחר חודש או שבוע אחר כדי לראות אספקות מתוכננות."
-        : "שנה את החיפוש או בחר תקופה אחרת.";
+    public string EmptyTitle => IsHierarchy
+        ? (string.IsNullOrWhiteSpace(SearchText) ? "אין פרויקטי אב" : "לא נמצאו קבוצות פרויקטים תואמות")
+        : (string.IsNullOrWhiteSpace(SearchText) ? "אין אספקות בתקופה זו" : "לא נמצאו פרויקטים תואמים בתקופה זו");
+    public string EmptyDescription => IsHierarchy
+        ? (string.IsNullOrWhiteSpace(SearchText) ? "הגדר פרויקט אב בכרטיס הפרויקט ושייך אליו פרויקטי בן." : "שנה את החיפוש כדי לראות קבוצות נוספות.")
+        : (string.IsNullOrWhiteSpace(SearchText) ? "בחר חודש או שבוע אחר כדי לראות אספקות מתוכננות." : "שנה את החיפוש או בחר תקופה אחרת.");
 
     public string SearchText
     {
@@ -128,7 +138,7 @@ public sealed class DeliveryGanttViewModel : ObservableObject
         IsBusy = true;
         ErrorMessage = "";
         var revision = _projectRevision;
-        using var operation = AppLog.Begin("UI.DeliveryGantt.Load");
+        using var operation = AppLog.Begin(IsHierarchy ? "UI.MasterGantt.Load" : "UI.DeliveryGantt.Load");
         try
         {
             operation.Stage = "reading projects";
@@ -210,18 +220,26 @@ public sealed class DeliveryGanttViewModel : ObservableObject
         RebuildRows();
         _previousCommand.Refresh();
         _nextCommand.Refresh();
-        AppLog.Debug("UI.DeliveryGantt.Period", $"weekly={IsWeekly}; start={_period.Start:yyyy-MM-dd}; end={_period.End:yyyy-MM-dd}; visible={Rows.Count}");
+        AppLog.Debug(IsHierarchy ? "UI.MasterGantt.Period" : "UI.DeliveryGantt.Period", $"weekly={IsWeekly}; start={_period.Start:yyyy-MM-dd}; end={_period.End:yyyy-MM-dd}; visible={Rows.Count}");
     }
 
     private void RebuildRows()
     {
         var term = SearchText.Trim();
-        IReadOnlyList<ProjectRecord> matches = term.Length == 0
-            ? _projects
-            : _projects.Where(p => MatchesSearch(p, term)).ToArray();
-
-        Rows = _period.CreateRows(matches);
-        _undatedCount = matches.Count(p => !p.DeliveryDate.HasValue);
+        if (IsHierarchy)
+        {
+            Rows = _period.CreateHierarchyRows(_projects,
+                term.Length == 0 ? null : p => MatchesSearch(p, term));
+            _undatedCount = Rows.Count(r => !r.Project.DeliveryDate.HasValue && !r.Project.FollowUpDate.HasValue);
+        }
+        else
+        {
+            IReadOnlyList<ProjectRecord> matches = term.Length == 0
+                ? _projects
+                : _projects.Where(p => MatchesSearch(p, term)).ToArray();
+            Rows = _period.CreateRows(matches);
+            _undatedCount = matches.Count(p => !p.DeliveryDate.HasValue);
+        }
         Raise(nameof(VisibleCountText));
         Raise(nameof(UndatedCountText));
         Raise(nameof(IsEmpty));

@@ -48,6 +48,26 @@ public sealed class DeliveryCalendarPeriod
         .ThenBy(p => p.Code, StringComparer.OrdinalIgnoreCase)
         .Select(p => new DeliveryGanttRow(p, Days, _today))
         .ToArray();
+
+    // Keep complete two-level groups, even when some projects have no milestone in this period.
+    public IReadOnlyList<DeliveryGanttRow> CreateHierarchyRows(IEnumerable<ProjectRecord> projects,
+        Func<ProjectRecord, bool>? matches = null)
+    {
+        var snapshot = projects.ToArray();
+        var childrenByMaster = snapshot.Where(p => !p.IsMaster && p.MasterProjectId.HasValue)
+            .OrderBy(p => p.Code, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Id)
+            .ToLookup(p => p.MasterProjectId!.Value);
+        var rows = new List<DeliveryGanttRow>();
+        foreach (var master in snapshot.Where(p => p.IsMaster && !p.MasterProjectId.HasValue)
+                     .OrderBy(p => p.Code, StringComparer.OrdinalIgnoreCase).ThenBy(p => p.Id))
+        {
+            var children = childrenByMaster[master.Id];
+            if (matches != null && !matches(master) && !children.Any(matches)) continue;
+            rows.Add(new DeliveryGanttRow(master, Days, _today, isHierarchy: true));
+            rows.AddRange(children.Select(p => new DeliveryGanttRow(p, Days, _today, isHierarchy: true)));
+        }
+        return rows;
+    }
 }
 
 public sealed class DeliveryCalendarDay
@@ -71,33 +91,55 @@ public sealed class DeliveryCalendarDay
 
 public sealed class DeliveryGanttRow
 {
-    public DeliveryGanttRow(ProjectRecord project, IReadOnlyList<DeliveryCalendarDay> days, DateTime today)
+    public DeliveryGanttRow(ProjectRecord project, IReadOnlyList<DeliveryCalendarDay> days, DateTime today,
+        bool isHierarchy = false)
     {
         Project = project;
+        IsHierarchy = isHierarchy;
         DeliveryStatus = TrackingRules.GetDeliveryStatus(project, today);
+        FollowUpStatus = isHierarchy ? TrackingRules.GetProjectFollowUpStatus(project, today) : "";
         var deliveryDate = project.DeliveryDate?.Date;
+        var followUpDate = isHierarchy ? project.FollowUpDate?.Date : null;
         var tooltip = $"{project.Label}\n{project.DeliveryDateText}\n{DeliveryStatus}";
+        var deliveryTooltip = $"{project.Label}\nתאריך אספקה: {project.DeliveryDateText}\n{DeliveryStatus}";
+        var followUpTooltip = $"{project.Label}\nתאריך מעקב: {project.FollowUpDateText}\n{FollowUpStatus}";
         Cells = days.Select(day => new DeliveryGanttCell(day, day.Date == deliveryDate,
-            DeliveryStatus, tooltip)).ToArray();
+            DeliveryStatus, isHierarchy ? deliveryTooltip : tooltip, isHierarchy,
+            day.Date == followUpDate, FollowUpStatus, followUpTooltip)).ToArray();
     }
 
     public ProjectRecord Project { get; }
+    public bool IsHierarchy { get; }
+    public bool IsDeliveryOnly => !IsHierarchy;
+    public bool IsMaster => IsHierarchy && Project.IsMaster;
+    public bool IsChild => IsHierarchy && Project.MasterProjectId.HasValue;
     public string DeliveryStatus { get; }
+    public string FollowUpStatus { get; }
     public IReadOnlyList<DeliveryGanttCell> Cells { get; }
 }
 
 public sealed class DeliveryGanttCell
 {
-    public DeliveryGanttCell(DeliveryCalendarDay day, bool isDelivery, string deliveryStatus, string tooltip)
+    public DeliveryGanttCell(DeliveryCalendarDay day, bool isDelivery, string deliveryStatus, string tooltip,
+        bool isHierarchy = false, bool isFollowUp = false, string followUpStatus = "", string followUpTooltip = "")
     {
         Day = day;
         IsDelivery = isDelivery;
         DeliveryStatus = deliveryStatus;
         Tooltip = tooltip;
+        IsHierarchy = isHierarchy;
+        IsFollowUp = isFollowUp;
+        FollowUpStatus = followUpStatus;
+        FollowUpTooltip = followUpTooltip;
     }
 
     public DeliveryCalendarDay Day { get; }
     public bool IsDelivery { get; }
+    public bool IsHierarchy { get; }
+    public bool IsDeliveryOnly => !IsHierarchy;
+    public bool IsFollowUp { get; }
     public string DeliveryStatus { get; }
+    public string FollowUpStatus { get; }
     public string Tooltip { get; }
+    public string FollowUpTooltip { get; }
 }

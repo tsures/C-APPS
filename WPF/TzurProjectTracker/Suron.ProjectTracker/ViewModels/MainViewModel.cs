@@ -36,6 +36,7 @@ public sealed class MainViewModel : ObservableObject
     {
         _repository = repository;
         DeliveryGantt = new DeliveryGanttViewModel(repository);
+        MasterGantt = new DeliveryGanttViewModel(repository, isHierarchy: true);
         NavigateCommand = new RelayCommand(p => CurrentPage = p as string ?? "Dashboard");
         NewProjectCommand = new RelayCommand(_ => EditProjectRequested?.Invoke(null));
         EditProjectCommand = new RelayCommand(p =>
@@ -89,6 +90,7 @@ public sealed class MainViewModel : ObservableObject
     public ICommand BackupCommand { get; }
     public ICommand DatabaseSettingsCommand { get; }
     public DeliveryGanttViewModel DeliveryGantt { get; }
+    public DeliveryGanttViewModel MasterGantt { get; }
     public ICommand DeliveryGanttCommand { get; }
     public ICommand RefreshCommand { get; }
 
@@ -101,10 +103,12 @@ public sealed class MainViewModel : ObservableObject
             if (!SetProperty(ref _currentPage, value)) return;
             AppLog.Info("UI.Navigate", $"from={previousPage}; to={value}");
             Raise(nameof(IsDashboard)); Raise(nameof(IsProjects));
-            Raise(nameof(IsTasks)); Raise(nameof(IsActivity)); Raise(nameof(IsDeliveryGantt));
+            Raise(nameof(IsTasks)); Raise(nameof(IsActivity)); Raise(nameof(IsDeliveryGantt)); Raise(nameof(IsMasterGantt));
             Raise(nameof(PageTitle)); Raise(nameof(PageSubtitle));
             if (IsDeliveryGantt)
                 _ = DeliveryGantt.LoadAsync();
+            else if (IsMasterGantt)
+                _ = MasterGantt.LoadAsync();
         }
     }
     public bool IsDashboard => CurrentPage == "Dashboard";
@@ -112,10 +116,12 @@ public sealed class MainViewModel : ObservableObject
     public bool IsTasks => CurrentPage == "Tasks";
     public bool IsActivity => CurrentPage == "Activity";
     public bool IsDeliveryGantt => CurrentPage == "DeliveryGantt";
+    public bool IsMasterGantt => CurrentPage == "MasterGantt";
     public string PageTitle => CurrentPage switch
     {
         "Projects" => "פרויקטים ועבודות",
         "DeliveryGantt" => "לוח אספקות (Gantt)",
+        "MasterGantt" => "גאנט פרויקטי אב",
         "Tasks" => "משימות שוטפות",
         "Activity" => "יומן פעילות",
         _ => "סקירה כללית"
@@ -124,6 +130,7 @@ public sealed class MainViewModel : ObservableObject
     {
         "Projects" => "פרטי עבודות, סטטוסים ותאריכי אספקה",
         "DeliveryGantt" => "פרויקטים לפי תאריך אספקה. לחיצה על יום בציר הזמן תפתח את השבוע המתאים.",
+        "MasterGantt" => "פרויקטי אב ובן לפי מועדי אספקה ומעקב. כל קבוצה נשארת מוצגת גם ללא תאריכים בתקופה.",
         "Tasks" => "משימות, אחריות ומועדי ביצוע",
         "Activity" => "פעולות שנשמרו בבסיס הנתונים",
         _ => "תמונת מצב של עבודות ומעקבים"
@@ -209,6 +216,7 @@ public sealed class MainViewModel : ObservableObject
             SelectedTask = Tasks.FirstOrDefault(t => t.Id == selectedTaskId);
             // Share the refreshed project snapshot, including after closing the existing editor.
             DeliveryGantt.UpdateProjects(_allProjects);
+            MasterGantt.UpdateProjects(_allProjects);
             operation.Complete($"projects={_allProjects.Count}; tasks={_allTasks.Count}; activity={Activity.Count}; active={ActiveCount}; overdueTasks={OverdueTasks}");
         }
         catch (Exception ex)

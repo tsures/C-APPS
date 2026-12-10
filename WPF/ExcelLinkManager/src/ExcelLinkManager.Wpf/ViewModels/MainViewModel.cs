@@ -33,8 +33,8 @@ public sealed class MainViewModel : ObservableObject
         _results=CollectionViewSource.GetDefaultView(_rows);_results.Filter=Matches;
         OpenCommand=new AsyncRelayCommand(OpenAsync,()=>!IsBusy);
         ValidateCommand=new AsyncRelayCommand(ValidateAsync,()=>HasWorkbook&&!IsBusy);
-        ReplaceCommand=new AsyncRelayCommand(ReplaceAsync,()=>!IsBusy&&CanSave&&ActiveGroup?.CanEdit==true);
-        FolderCommand=new AsyncRelayCommand(FolderAsync,()=>!IsBusy&&CanSave&&_analysis?.Links.Any(x=>x.CanEdit&&x.Path.IsLocal)==true);
+        ReplaceCommand=new AsyncRelayCommand(ReplaceAsync,()=>!IsBusy&&ActiveGroup?.CanEdit==true);
+        FolderCommand=new AsyncRelayCommand(FolderAsync,()=>!IsBusy&&_analysis?.Links.Any(x=>x.CanEdit&&x.Path.IsLocal)==true);
         DiscardCommand=new RelayCommand(Discard,()=>!IsBusy&&HasPending);
         SaveCommand=new AsyncRelayCommand(()=>SaveAsync(false),()=>!IsBusy&&CanSave&&HasPending);
         SaveAsCommand=new AsyncRelayCommand(()=>SaveAsync(true),()=>!IsBusy&&CanSave);

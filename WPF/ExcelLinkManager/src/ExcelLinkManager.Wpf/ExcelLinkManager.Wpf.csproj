@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>ExcelLinkManager</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../ExcelLinkManager.Core/ExcelLinkManager.Core.csproj" /></ItemGroup>
+</Project>

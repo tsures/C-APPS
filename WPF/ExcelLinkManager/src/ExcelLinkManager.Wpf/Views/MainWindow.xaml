@@ -1,0 +1,163 @@
+<Window x:Class="ExcelLinkManager.Wpf.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Excel Link Manager" Width="1440" Height="900" MinWidth="1000" MinHeight="680"
+        Style="{StaticResource {x:Type Window}}" WindowStartupLocation="CenterScreen" Closing="OnClosing">
+    <Window.InputBindings>
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OpenCommand}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding SaveCommand}" />
+        <KeyBinding Key="S" Modifiers="Control+Shift" Command="{Binding SaveAsCommand}" />
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}" />
+    </Window.InputBindings>
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Border Background="#143549" Padding="22,15">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Excel Link Manager" FontSize="24" FontWeight="SemiBold" Foreground="White" />
+                    <TextBlock Text="Inspect dependencies, retarget workbooks and relocate safely." Foreground="#D8E5EC" Margin="0,4,0,0" />
+                </StackPanel>
+                <Border Grid.Column="1" CornerRadius="4" Background="#24475B" Padding="12,8" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SaveState}" Foreground="White" FontWeight="SemiBold" />
+                </Border>
+            </Grid>
+        </Border>
+        <Border Grid.Row="1" Background="White" Padding="18,12" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <DockPanel LastChildFill="True">
+                    <WrapPanel DockPanel.Dock="Left">
+                        <Button Content="_Open workbook" Command="{Binding OpenCommand}" Style="{StaticResource PrimaryButton}" ToolTip="Ctrl+O" />
+                        <Button Content="_Validate" Command="{Binding ValidateCommand}" />
+                    </WrapPanel>
+                    <WrapPanel DockPanel.Dock="Right" HorizontalAlignment="Right">
+                        <Button Content="Discard pending" Command="{Binding DiscardCommand}" />
+                        <Button Content="_Save" Command="{Binding SaveCommand}" ToolTip="Ctrl+S" />
+                        <Button Content="Save _As..." Command="{Binding SaveAsCommand}" Style="{StaticResource PrimaryButton}" ToolTip="Ctrl+Shift+S" Margin="0" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding WorkbookPath}" TextTrimming="CharacterEllipsis" ToolTip="{Binding WorkbookPath}" Foreground="{StaticResource MutedBrush}" Margin="4,0,14,0" />
+                </DockPanel>
+                <DockPanel Grid.Row="1" Margin="0,10,0,0">
+                    <CheckBox DockPanel.Dock="Right" Content="Validate trusted UNC / mapped network paths" IsChecked="{Binding CheckNetwork}" IsEnabled="{Binding IsIdle}" VerticalAlignment="Center" ToolTip="Network probing may authenticate using your Windows credentials. Enable only for trusted workbook links." />
+                    <TextBlock Style="{StaticResource MutedText}" Text="Supported sources: .xlsx and .xlsm | Excel is not required | Links are never refreshed automatically" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Grid>
+        </Border>
+        <UniformGrid Grid.Row="2" Columns="4" Margin="18,12,18,12">
+            <Border Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="External workbooks" Style="{StaticResource MutedText}"/><TextBlock Text="{Binding WorkbookCount}" Style="{StaticResource MetricValue}"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="Reference records" Style="{StaticResource MutedText}"/><TextBlock Text="{Binding ReferenceCount}" Style="{StaticResource MetricValue}"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,10,0"><StackPanel><TextBlock Text="Issues / unverified files" Style="{StaticResource MutedText}"/><TextBlock Text="{Binding ProblemCount}" Style="{StaticResource MetricValue}"/></StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel><TextBlock Text="Pending reference records" Style="{StaticResource MutedText}"/><TextBlock Text="{Binding PendingCount}" Style="{StaticResource MetricValue}"/></StackPanel></Border>
+        </UniformGrid>
+        <Grid Grid.Row="3" Margin="18,0,18,12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="255" MinWidth="210"/><ColumnDefinition Width="8"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="10">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <TextBlock Text="Workbook targets" Style="{StaticResource SectionTitle}" Margin="0,0,0,4"/>
+                    <TextBlock Grid.Row="1" Text="Select a target to review all its references." TextWrapping="Wrap" Style="{StaticResource MutedText}" Margin="0,0,0,10"/>
+                    <ListBox Grid.Row="2" ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup, Mode=TwoWay}" IsEnabled="{Binding IsIdle}" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Workbook target groups">
+                        <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="6,8"/></Style></ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel ToolTip="{Binding Location}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" Foreground="{StaticResource MutedBrush}" Margin="8,0,0,0"/>
+                                        <TextBlock Text="{Binding Label}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                    <TextBlock Text="{Binding Location}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                    <Border Background="#FFF3E5" BorderBrush="#F3C688" BorderThickness="1" CornerRadius="4" Padding="7,5" Margin="0,7,0,0"
+                                            Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FileStatus}" Foreground="#8B4200" FontSize="11" FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Notice}" Foreground="#7A3700" FontSize="11" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <StackPanel Margin="0,6,0,0" Visibility="{Binding HasProposal, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="NEW TARGET (pending save)" Foreground="#17634C" FontSize="10" FontWeight="SemiBold"/>
+                                        <TextBlock Text="{Binding ProposedPath}" Foreground="#17634C" FontSize="11" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <Button Content="Change linked file path..." Command="{Binding ReplaceCommand}" Style="{StaticResource PrimaryButton}" Margin="0,0,0,6" />
+                        <Button Content="Change linked folder paths..." Command="{Binding FolderCommand}" Margin="0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="5" HorizontalAlignment="Center" VerticalAlignment="Stretch" Background="Transparent" ResizeBehavior="PreviousAndNext"/>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding VisibleCount, StringFormat='{}{0} visible records'}" Style="{StaticResource MutedText}" />
+                        <TextBlock Text="Reference inventory" Style="{StaticResource SectionTitle}" />
+                    </DockPanel>
+                    <Grid Grid.Row="1" Margin="0,10,0,10" IsEnabled="{Binding IsIdle}">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="175"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="Search" Margin="0,0,8,0" />
+                        <TextBox Grid.Column="1" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=180}" AutomationProperties.Name="Search reference records" ToolTip="Search worksheet, workbook, formula, path or status." />
+                        <TextBlock Grid.Column="2" Text="Status" Margin="14,0,8,0" />
+                        <ComboBox Grid.Column="3" ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding StatusFilter}" AutomationProperties.Name="Filter reference status" />
+                    </Grid>
+                    <DataGrid Grid.Row="2" ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" FrozenColumnCount="2" IsEnabled="{Binding IsIdle}" AutomationProperties.Name="Excel external references">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Workbook" Binding="{Binding ReferencedWorkbook}" Width="160" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="File status" Binding="{Binding FileStatus}" Width="114" ElementStyle="{StaticResource StatusText}" />
+                            <DataGridTextColumn Header="Reference validation" Binding="{Binding ReferenceStatus}" Width="220" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Source sheet" Binding="{Binding SourceWorksheet}" Width="126" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Source location" Binding="{Binding SourceLocation}" Width="125" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Type" Binding="{Binding ReferenceType}" Width="160" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Target sheet" Binding="{Binding ReferencedWorksheet}" Width="130" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Target cell / range" Binding="{Binding ReferencedRange}" Width="145" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Original formula / expression" Binding="{Binding OriginalReference}" Width="270" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Stored path" Binding="{Binding StoredPath}" Width="250" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Resolved location" Binding="{Binding ResolvedLocation}" Width="280" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Path type" Binding="{Binding PathType}" Width="120" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Proposed replacement" Binding="{Binding ProposedReplacement}" Width="280" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Proposed file status" Binding="{Binding ProposedFileStatus}" Width="138" ElementStyle="{StaticResource StatusText}" />
+                            <DataGridTextColumn Header="Proposed reference validation" Binding="{Binding ProposedReferenceStatus}" Width="230" ElementStyle="{StaticResource GridText}" />
+                            <DataGridTextColumn Header="Details" Binding="{Binding Detail}" Width="300" ElementStyle="{StaticResource GridText}" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Grid.Row="2" Text="{Binding EmptyMessage}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="400" TextAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding VisibleCount}" Value="0"/><Condition Binding="{Binding IsBusy}" Value="False"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Grid.Row="3" Margin="0,8,0,0">
+                        <TextBlock Text="{Binding SelectionSummary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                        <Expander Header="Selected reference details" Margin="0,7,0,0" IsExpanded="False">
+                            <Grid Margin="0,6,0,0">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <StackPanel Margin="0,0,8,0">
+                                    <TextBlock Text="Original formula / expression" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding SelectedRow.OriginalReference, Mode=OneWay}" Style="{StaticResource ReadOnlyDetail}" Height="60" />
+                                    <TextBlock Text="Resolved location" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                                    <TextBox Text="{Binding SelectedRow.ResolvedLocation, Mode=OneWay}" Style="{StaticResource ReadOnlyDetail}" Height="36" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Validation details" Style="{StaticResource MutedText}" />
+                                    <TextBox Text="{Binding SelectedRow.Detail, Mode=OneWay}" Style="{StaticResource ReadOnlyDetail}" Height="60" />
+                                    <TextBlock Text="Proposed replacement" Style="{StaticResource MutedText}" Margin="0,5,0,0"/>
+                                    <TextBox Text="{Binding SelectedRow.ProposedReplacement, Mode=OneWay}" Style="{StaticResource ReadOnlyDetail}" Height="36" />
+                                </StackPanel>
+                            </Grid>
+                        </Expander>
+                        <Expander Header="Coverage limitations and save blockers (review before saving)" Margin="0,7,0,0" IsExpanded="False">
+                            <TextBox Text="{Binding Coverage, Mode=OneWay}" Style="{StaticResource ReadOnlyDetail}" Height="88" Margin="0,6,0,0" />
+                        </Expander>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+        <Border Grid.Row="4" Background="White" Padding="18,9" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Content="Cancel operation" Command="{Binding CancelCommand}" Margin="12,0,0,0" />
+                <ProgressBar DockPanel.Dock="Right" Width="95" Height="6" Margin="12,0,0,0" IsIndeterminate="{Binding IsBusy}" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}" Foreground="{StaticResource AccentBrush}" />
+                <TextBlock Text="{Binding Status}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Status}" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>

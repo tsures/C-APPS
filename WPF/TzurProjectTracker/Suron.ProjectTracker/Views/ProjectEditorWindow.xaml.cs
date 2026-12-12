@@ -29,6 +29,7 @@ public partial class ProjectEditorWindow : Window
         _project = existing?.Clone() ?? new ProjectRecord();
         AppLog.Info("UI.ProjectEditor", $"Editor initialized; projectId={_project.Id}");
         DataContext = _project;
+        ProjectContactsView.Configure(repository, _project.Id);
         if (existing == null)
         {
             ProjectHeader.Text = "פרויקט חדש";
@@ -38,7 +39,7 @@ public partial class ProjectEditorWindow : Window
         RefreshDetails();
         RefreshHierarchy();
         Loaded += (_, _) => AdjustFields();
-        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks) e.Cancel = true; };
+        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks || ProjectContactsView.IsChanging) e.Cancel = true; };
     }
 
     private void RefreshDetails()
@@ -46,6 +47,7 @@ public partial class ProjectEditorWindow : Window
         ProjectTasks.Clear();
         Updates.Clear();
         RefreshFileLinks();
+        if (ProjectContactsView.IsLoaded) _ = ProjectContactsView.RefreshAsync();
         if (_project.Id == 0)
         {
             AppLog.Debug("UI.Project.RefreshDetails", "Skipped for unsaved project");
@@ -217,6 +219,11 @@ public partial class ProjectEditorWindow : Window
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
+        if (ProjectContactsView.IsChanging)
+        {
+            MessageBox.Show(this, "מתבצע עדכון של אנשי הקשר. יש לסיים אותו לפני שמירת הפרויקט.", "אנשי קשר", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         AppLog.Info("UI.Project.Save", $"Save requested; projectId={_project.Id}; isNew={_project.Id == 0}");
         if (string.IsNullOrWhiteSpace(_project.Name) && string.IsNullOrWhiteSpace(_project.CustomerName)
             && string.IsNullOrWhiteSpace(_project.SuronPartNumber))
@@ -544,6 +551,7 @@ public partial class ProjectEditorWindow : Window
 
     private void Cancel_Click(object sender, RoutedEventArgs e)
     {
+        if (ProjectContactsView.IsChanging) return;
         AppLog.Info("UI.Project.Cancel", $"User cancelled editor; projectId={_project.Id}");
         DialogResult = false;
     }

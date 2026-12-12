@@ -11,6 +11,9 @@
     <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
     <Compile Include="../../Suron.ProjectTracker/Data/DatabaseManagementService.cs" Link="DatabaseManagementService.cs" />
     <Compile Include="../../Suron.ProjectTracker/Data/ProjectRepository.cs" Link="ProjectRepository.cs" />
+    <Compile Include="../../Suron.ProjectTracker/Data/ProjectRepository.Contacts.cs" Link="ProjectRepository.Contacts.cs" />
+    <Compile Include="../../Suron.ProjectTracker/Models/ContactRecord.cs" Link="ContactRecord.cs" />
+    <Compile Include="../../Suron.ProjectTracker/Infrastructure/ProjectFileTarget.cs" Link="ProjectFileTarget.cs" />
     <Compile Include="../../Suron.ProjectTracker/Infrastructure/DatabaseConfiguration.cs" Link="DatabaseConfiguration.cs" />
     <Compile Include="../../Suron.ProjectTracker/Infrastructure/AppLog.cs" Link="AppLog.cs" />
     <Compile Include="../../Suron.ProjectTracker/Models/Records.cs" Link="Records.cs" />

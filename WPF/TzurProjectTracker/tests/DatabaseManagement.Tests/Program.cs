@@ -1,6 +1,7 @@
 using Microsoft.Data.Sqlite;
 using Suron.ProjectTracker.Data;
 using Suron.ProjectTracker.Infrastructure;
+using Suron.ProjectTracker.Models;
 
 var directory = Path.Combine(Path.GetTempPath(), "ProjectTracker-db-tests-" + Guid.NewGuid().ToString("N"));
 Directory.CreateDirectory(directory);
@@ -63,9 +64,65 @@ try
     Assert(File.ReadAllText(configPath).Contains("OtherSetting"), "Unrelated appSettings must be preserved");
     Assert(ReadName(active) == "Changed", "Changing config must not replace original database");
     Console.WriteLine("PASS: configuration persistence");
+
+    // Exercise the real contact repository against a separate temporary database.
+    var contactsPath = Path.Combine(directory, "contacts.db");
+    DatabaseManagementService.CreateEmptyDatabase(contactsPath);
+    var repository = new ProjectRepository(contactsPath);
+    repository.Initialize();
+    repository.Initialize();
+    var first = new ProjectRecord { Name = "First project" };
+    var second = new ProjectRecord { Name = "Second project" };
+    repository.SaveProject(first);
+    repository.SaveProject(second);
+    Assert(repository.GetContacts(first.Id).Count == 0, "Projects may have no contacts");
+    var contactId = repository.SaveContact(new ContactRecord
+    {
+        FullName = "Contact one", BusinessName = "Example", EmailAddress = "person@example.com",
+        Phone1 = "050-1234567", Phone2 = "+972-2-1234567"
+    });
+    Assert(repository.GetContacts().Single().Projects.Count == 0, "Contacts may have no projects");
+    repository.AssignContact(first.Id, contactId);
+    repository.AssignContact(second.Id, contactId);
+    AssertThrows<InvalidOperationException>(() => repository.AssignContact(first.Id, contactId));
+    var contact = repository.GetContacts(first.Id).Single();
+    Assert(contact.Projects.Count == 2 && contact.Id == contactId, "Scoped read must return all assignments");
+    contact.FullName = "Edited shared contact";
+    repository.SaveContact(contact);
+    Assert(repository.GetContacts(first.Id).Single().FullName == "Edited shared contact" &&
+           repository.GetContacts(second.Id).Single().FullName == "Edited shared contact", "Shared contact edit must be visible in both projects");
+    AssertThrows<InvalidOperationException>(() => repository.SetContactActive(contactId, false));
+    using (var direct = Open(contactsPath))
+    {
+        AssertThrows<SqliteException>(() => Execute(direct, $"UPDATE Contacts SET Active=0 WHERE Id={contactId};"));
+        AssertThrows<SqliteException>(() => Execute(direct, $"DELETE FROM Contacts WHERE Id={contactId};"));
+    }
+    repository.RemoveContactAssignment(first.Id, contactId);
+    AssertThrows<InvalidOperationException>(() => repository.SetContactActive(contactId, false));
+    repository.RemoveContactAssignment(second.Id, contactId);
+    repository.SetContactActive(contactId, false);
+    Assert(!repository.GetContacts().Single().Active, "Inactive contact must remain in directory");
+    AssertThrows<InvalidOperationException>(() => repository.AssignContact(first.Id, contactId));
+    repository.SetContactActive(contactId, true);
+    repository.AssignContact(first.Id, contactId);
+    var createdInProject = repository.SaveContact(new ContactRecord { FullName = "Created in project" }, second.Id);
+    Assert(repository.GetContacts(second.Id).Single().Id == createdInProject, "Create from project must automatically assign");
+    var count = repository.GetContacts().Count;
+    AssertThrows<InvalidOperationException>(() => repository.SaveContact(new ContactRecord { FullName = "Rollback" }, long.MaxValue));
+    Assert(repository.GetContacts().Count == count, "Failed automatic assignment must roll back the contact insert");
+    AssertThrows<ArgumentException>(() => repository.SaveContact(new ContactRecord { FullName = "  " }));
+    AssertThrows<ArgumentException>(() => repository.SaveContact(new ContactRecord { FullName = "Invalid email", EmailAddress = "not-an-email" }));
+    var contactBackup = Path.Combine(directory, "contacts-backup.db");
+    repository.Backup(contactBackup);
+    var backupRepository = new ProjectRepository(contactBackup);
+    Assert(backupRepository.GetContacts(first.Id).Single().Id == contactId &&
+           backupRepository.GetContacts(second.Id).Single().Id == createdInProject, "Backup must preserve contacts and links");
+    Assert(DatabaseManagementService.CheckDatabase(contactsPath).ForeignKeyViolations == 0, "Contact writes must preserve foreign keys");
+    Console.WriteLine("PASS: contact repository, shared edits, assignment guards, soft deletion, atomic creation and backup");
 }
 finally
 {
+    SqliteConnection.ClearAllPools();
     Directory.Delete(directory, recursive: true);
 }
 

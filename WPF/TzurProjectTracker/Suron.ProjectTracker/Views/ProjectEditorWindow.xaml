@@ -205,6 +205,12 @@
                     </StackPanel>
                 </Border>
                 <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">
+                    <StackPanel>
+                        <TextBlock Margin="0,0,0,12" FontSize="18" FontWeight="SemiBold" Text="אנשי קשר בפרויקט" />
+                        <local:ContactDirectoryView x:Name="ProjectContactsView" />
+                    </StackPanel>
+                </Border>
+                <Border Margin="0,0,0,14" Style="{StaticResource PanelCard}">
                     <StackPanel x:Name="FileLinksPanel">
                         <DockPanel Margin="0,0,0,12">
                             <Button x:Name="AddFileLinkButton" Click="AddFileLink_Click" Content="+ הוסף קישור"

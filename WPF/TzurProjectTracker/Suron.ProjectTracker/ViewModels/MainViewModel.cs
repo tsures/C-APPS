@@ -31,6 +31,7 @@ public sealed class MainViewModel : ObservableObject
     public event Action? ImportRequested;
     public event Action? BackupRequested;
     public event Action? DatabaseSettingsRequested;
+    public event Action? ContactsRefreshRequested;
 
     public MainViewModel(ProjectRepository repository)
     {
@@ -66,6 +67,7 @@ public sealed class MainViewModel : ObservableObject
         {
             AppLog.Info("UI.Refresh", "Manual refresh requested");
             Refresh();
+            if (IsContacts) ContactsRefreshRequested?.Invoke();
         });
         ClearAllProjectFiltersCommand = new RelayCommand(_ => ClearAllProjectFilters());
         Refresh();
@@ -103,7 +105,7 @@ public sealed class MainViewModel : ObservableObject
             if (!SetProperty(ref _currentPage, value)) return;
             AppLog.Info("UI.Navigate", $"from={previousPage}; to={value}");
             Raise(nameof(IsDashboard)); Raise(nameof(IsProjects));
-            Raise(nameof(IsTasks)); Raise(nameof(IsActivity)); Raise(nameof(IsDeliveryGantt)); Raise(nameof(IsMasterGantt));
+            Raise(nameof(IsTasks)); Raise(nameof(IsActivity)); Raise(nameof(IsDeliveryGantt)); Raise(nameof(IsMasterGantt)); Raise(nameof(IsContacts));
             Raise(nameof(PageTitle)); Raise(nameof(PageSubtitle));
             if (IsDeliveryGantt)
                 _ = DeliveryGantt.LoadAsync();
@@ -115,6 +117,7 @@ public sealed class MainViewModel : ObservableObject
     public bool IsProjects => CurrentPage == "Projects";
     public bool IsTasks => CurrentPage == "Tasks";
     public bool IsActivity => CurrentPage == "Activity";
+    public bool IsContacts => CurrentPage == "Contacts";
     public bool IsDeliveryGantt => CurrentPage == "DeliveryGantt";
     public bool IsMasterGantt => CurrentPage == "MasterGantt";
     public string PageTitle => CurrentPage switch
@@ -123,6 +126,7 @@ public sealed class MainViewModel : ObservableObject
         "DeliveryGantt" => "לוח אספקות (Gantt)",
         "MasterGantt" => "גאנט פרויקטי אב",
         "Tasks" => "משימות שוטפות",
+        "Contacts" => "ניהול אנשי קשר",
         "Activity" => "יומן פעילות",
         _ => "סקירה כללית"
     };
@@ -132,6 +136,7 @@ public sealed class MainViewModel : ObservableObject
         "DeliveryGantt" => "פרויקטים לפי תאריך אספקה. לחיצה על יום בציר הזמן תפתח את השבוע המתאים.",
         "MasterGantt" => "פרויקטי אב ובן לפי מועדי אספקה ומעקב. כל קבוצה נשארת מוצגת גם ללא תאריכים בתקופה.",
         "Tasks" => "משימות, אחריות ומועדי ביצוע",
+        "Contacts" => "ספר אנשי קשר מרכזי ושיוכים לפרויקטים",
         "Activity" => "פעולות שנשמרו בבסיס הנתונים",
         _ => "תמונת מצב של עבודות ומעקבים"
     };
@@ -224,6 +229,12 @@ public sealed class MainViewModel : ObservableObject
             operation.Fail(ex);
             throw;
         }
+    }
+
+    public async Task RefreshContactActivityAsync()
+    {
+        var entries = await Task.Run(_repository.GetActivity);
+        Reset(Activity, entries);
     }
 
     // Filter options use the original project snapshot, not the already-filtered grid.

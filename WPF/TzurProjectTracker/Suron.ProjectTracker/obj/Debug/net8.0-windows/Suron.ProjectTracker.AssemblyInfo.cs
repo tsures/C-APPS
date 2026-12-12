@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Suron.ProjectTracker")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0e2b6853f264acc20f00f09885b0b3bea21c3d34")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bf920e6ca0d375825686dd86388c1e9b6a561f1f")]
 [assembly: System.Reflection.AssemblyProductAttribute("Suron.ProjectTracker")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Suron.ProjectTracker")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

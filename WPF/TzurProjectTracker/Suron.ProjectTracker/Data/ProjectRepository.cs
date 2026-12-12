@@ -7,9 +7,15 @@ using Suron.ProjectTracker.Infrastructure;
 
 namespace Suron.ProjectTracker.Data;
 
-public sealed class ProjectRepository
+public sealed partial class ProjectRepository
 {
-    public string DatabasePath { get; } = new DatabaseConfiguration().GetDatabasePath();
+    public string DatabasePath { get; }
+
+    public ProjectRepository() : this(new DatabaseConfiguration().GetDatabasePath()) { }
+
+    // Explicit path for isolated integration tests. The normal application constructor
+    // still resolves the configured database, and Initialize never creates a missing file.
+    internal ProjectRepository(string databasePath) => DatabasePath = Path.GetFullPath(databasePath);
 
     internal static readonly string SqlSchema = """
         CREATE TABLE IF NOT EXISTS Customers (
@@ -121,6 +127,52 @@ public sealed class ProjectRepository
         WHEN EXISTS (SELECT 1 FROM ProjectChildren WHERE MasterProjectId=OLD.ProjectId)
         BEGIN
             SELECT RAISE(ABORT, 'יש להסיר את שיוך כל פרויקטי הבן לפני ביטול פרויקט האב.');
+        END;
+        -- Central contact directory; existing project data is not modified.
+        CREATE TABLE IF NOT EXISTS Contacts (
+            Id INTEGER PRIMARY KEY AUTOINCREMENT,
+            FullName TEXT NOT NULL CHECK (length(trim(FullName)) > 0),
+            EmailAddress TEXT NOT NULL DEFAULT '',
+            Phone1 TEXT NOT NULL DEFAULT '',
+            Phone2 TEXT NOT NULL DEFAULT '',
+            BusinessName TEXT NOT NULL DEFAULT '',
+            Active INTEGER NOT NULL DEFAULT 1 CHECK (Active IN (0,1))
+        );
+        CREATE TABLE IF NOT EXISTS ProjectContacts (
+            ProjectId INTEGER NOT NULL REFERENCES Projects(Id) ON DELETE CASCADE,
+            ContactId INTEGER NOT NULL REFERENCES Contacts(Id) ON DELETE RESTRICT,
+            PRIMARY KEY (ProjectId, ContactId)
+        );
+        CREATE INDEX IF NOT EXISTS IX_ProjectContacts_Contact ON ProjectContacts(ContactId,ProjectId);
+        CREATE INDEX IF NOT EXISTS IX_Contacts_Active_Name ON Contacts(Active,FullName COLLATE NOCASE);
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectContacts_Active_Insert
+        BEFORE INSERT ON ProjectContacts
+        WHEN NOT EXISTS (SELECT 1 FROM Contacts WHERE Id=NEW.ContactId AND Active=1)
+          OR NOT EXISTS (SELECT 1 FROM Projects WHERE Id=NEW.ProjectId)
+        BEGIN
+            SELECT RAISE(ABORT, 'אפשר לשייך רק איש קשר פעיל לפרויקט קיים.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_ProjectContacts_Active_Update
+        BEFORE UPDATE ON ProjectContacts
+        BEGIN
+            SELECT RAISE(ABORT, 'יש להסיר את השיוך הקיים לפני שינויו.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_Contacts_Deactivate
+        BEFORE UPDATE OF Active ON Contacts
+        WHEN NEW.Active=0 AND EXISTS (SELECT 1 FROM ProjectContacts WHERE ContactId=OLD.Id)
+        BEGIN
+            SELECT RAISE(ABORT, 'לא ניתן לבטל פעילות של איש קשר המשויך לפרויקטים. יש להסיר את כל השיוכים תחילה.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_Contacts_NoDelete
+        BEFORE DELETE ON Contacts
+        BEGIN
+            SELECT RAISE(ABORT, 'אין למחוק איש קשר. אפשר לבטל את פעילותו.');
+        END;
+        CREATE TRIGGER IF NOT EXISTS TR_Contacts_NoReplace
+        BEFORE INSERT ON Contacts
+        WHEN EXISTS (SELECT 1 FROM Contacts WHERE Id=NEW.Id)
+        BEGIN
+            SELECT RAISE(ABORT, 'יש לעדכן איש קשר קיים במקום להחליפו.');
         END;
         CREATE INDEX IF NOT EXISTS IX_Projects_Active_FollowUp ON Projects(IsActive, FollowUpDate);
         CREATE INDEX IF NOT EXISTS IX_Projects_Customer ON Projects(CustomerId);

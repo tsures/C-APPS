@@ -28,6 +28,16 @@ public partial class MainWindow : Window
         _repository = repository;
         _vm = new MainViewModel(repository);
         DataContext = _vm;
+        ContactManagerView.Configure(repository);
+        _vm.ContactsRefreshRequested += () => _ = ContactManagerView.RefreshAsync();
+        ContactManagerView.ContactsChanged += async () =>
+        {
+            try { await _vm.RefreshContactActivityAsync(); }
+            catch (Exception ex)
+            {
+                AppLog.Error("UI.Contacts.RefreshActivity", "Contact change committed; activity refresh failed", ex);
+            }
+        };
         InitializeProjectColumnHeaders();
         _vm.EditProjectRequested += OpenProjectEditor;
         _vm.EditTaskRequested += OpenTaskEditor;
@@ -45,7 +55,7 @@ public partial class MainWindow : Window
         DpiChanged += (_, _) => QueueChromePaddingUpdate();
         Closing += (_, e) =>
         {
-            if (_backupInProgress) e.Cancel = true;
+            if (_backupInProgress || ContactManagerView.IsChanging) e.Cancel = true;
         };
         Closed += (_, _) => AppLog.Info("UI.MainWindow", "Main window closed");
         AppLog.Info("UI.MainWindow", "Main window initialized");

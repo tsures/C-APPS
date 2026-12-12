@@ -253,6 +253,7 @@
                                 Foreground="#A0B4D2"
                                 Text="Local SQLite · v1.0" />
                         </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <StackPanel>
                             <Button
                                 HorizontalContentAlignment="Right"
@@ -286,6 +287,12 @@
                             <Button
                                 HorizontalContentAlignment="Right"
                                 Command="{Binding NavigateCommand}"
+                                CommandParameter="Contacts"
+                                Content="♙     ניהול אנשי קשר"
+                                Style="{StaticResource NavButton}" />
+                            <Button
+                                HorizontalContentAlignment="Right"
+                                Command="{Binding NavigateCommand}"
                                 CommandParameter="Activity"
                                 Content="◷     יומן פעילות"
                                 Style="{StaticResource NavButton}" />
@@ -295,6 +302,7 @@
                                 Content="⚙     ניהול מסד נתונים"
                                 Style="{StaticResource NavButton}" />
                         </StackPanel>
+                        </ScrollViewer>
                     </DockPanel>
                 </Border>
 
@@ -378,6 +386,7 @@
                                     <ComboBoxItem Content="לוח אספקות (Gantt)" Tag="DeliveryGantt" />
                                     <ComboBoxItem Content="גאנט פרויקטי אב" Tag="MasterGantt" />
                                     <ComboBoxItem Content="משימות שוטפות" Tag="Tasks" />
+                                    <ComboBoxItem Content="ניהול אנשי קשר" Tag="Contacts" />
                                     <ComboBoxItem Content="יומן פעילות" Tag="Activity" />
                                 </ComboBox>
                                 <Button Grid.Column="1" Margin="10,0,0,0"
@@ -1088,6 +1097,11 @@
                         <Grid Visibility="{Binding IsMasterGantt, Converter={StaticResource BoolVisibility}}">
                             <views:DeliveryGanttWindow DataContext="{Binding MasterGantt}" />
                         </Grid>
+
+                        <!-- Central contact directory -->
+                        <Border Style="{StaticResource PanelCard}" Visibility="{Binding IsContacts, Converter={StaticResource BoolVisibility}}">
+                            <views:ContactDirectoryView x:Name="ContactManagerView" />
+                        </Border>
 
                         <!--  Activity  -->
                         <ScrollViewer

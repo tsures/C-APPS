@@ -11,6 +11,27 @@
     FlowDirection="RightToLeft"
     SizeChanged="Editor_SizeChanged"
     WindowStartupLocation="CenterOwner">
+    <Window.Resources>
+        <Style x:Key="ProjectCalendarButtonStyle" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="10,6" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Content" Value="ליומן Outlook" />
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Width="16" Height="16" Stretch="Uniform" FlowDirection="LeftToRight"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                                  StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Data="M2,4 L16,4 16,17 2,17 Z M2,8 L16,8 M5,2 L5,6 M13,2 L13,6 M9,10 L9,15 M6.5,12.5 L11.5,12.5" />
+                            <TextBlock Margin="7,0,0,0" VerticalAlignment="Center" Text="{Binding}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Grid Background="{StaticResource Canvas}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -92,11 +113,49 @@
                             </StackPanel>
                             <StackPanel Margin="0,0,0,16">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="תאריך אספקה" />
-                                <DatePicker SelectedDate="{Binding DeliveryDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <DatePicker x:Name="DeliveryDatePicker" Grid.Column="0"
+                                                SelectedDate="{Binding DeliveryDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Column="1" Margin="8,0,0,0"
+                                            Style="{StaticResource ProjectCalendarButtonStyle}"
+                                            Click="CalendarOptions_Click"
+                                            AutomationProperties.Name="הוספת תאריך אספקה ליומן Outlook"
+                                            ToolTip="יצירת אירוע עבור תאריך אספקה ביומן Outlook">
+                                        <Button.ContextMenu>
+                                            <ContextMenu Placement="Bottom" FlowDirection="RightToLeft">
+                                                <MenuItem Header="פתח אירוע ב-Outlook" Tag="Delivery" Click="OpenCalendarEvent_Click" />
+                                                <MenuItem Header="שמור קובץ לייבוא ל-Outlook (.ics)" Tag="Delivery" Click="SaveCalendarEvent_Click" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </Grid>
                             </StackPanel>
                             <StackPanel Margin="0,0,12,16">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="תאריך מעקב" />
-                                <DatePicker SelectedDate="{Binding FollowUpDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <DatePicker x:Name="FollowUpDatePicker" Grid.Column="0"
+                                                SelectedDate="{Binding FollowUpDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Column="1" Margin="8,0,0,0"
+                                            Style="{StaticResource ProjectCalendarButtonStyle}"
+                                            Click="CalendarOptions_Click"
+                                            AutomationProperties.Name="הוספת תאריך מעקב ליומן Outlook"
+                                            ToolTip="יצירת אירוע עבור תאריך מעקב ביומן Outlook">
+                                        <Button.ContextMenu>
+                                            <ContextMenu Placement="Bottom" FlowDirection="RightToLeft">
+                                                <MenuItem Header="פתח אירוע ב-Outlook" Tag="FollowUp" Click="OpenCalendarEvent_Click" />
+                                                <MenuItem Header="שמור קובץ לייבוא ל-Outlook (.ics)" Tag="FollowUp" Click="SaveCalendarEvent_Click" />
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                    </Button>
+                                </Grid>
                             </StackPanel>
                             <StackPanel Margin="0,0,0,16">
                                 <TextBlock Style="{StaticResource FieldLabel}" Text="קישור OneNote" />

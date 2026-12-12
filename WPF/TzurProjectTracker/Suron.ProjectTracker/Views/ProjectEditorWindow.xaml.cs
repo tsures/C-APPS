@@ -5,6 +5,7 @@ using System.IO;
 using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using System.Windows;
+using System.Windows.Controls;
 using Suron.ProjectTracker.Data;
 using Suron.ProjectTracker.Infrastructure;
 using Suron.ProjectTracker.Models;
@@ -19,6 +20,7 @@ public partial class ProjectEditorWindow : Window
     private readonly ProjectRecord _project;
     private bool _isExporting;
     private bool _isUpdatingFileLinks;
+    private bool _isCreatingCalendarEvent;
     public ObservableCollection<TaskRecord> ProjectTasks { get; } = [];
     public ObservableCollection<ProjectUpdateRecord> Updates { get; } = [];
 
@@ -39,7 +41,7 @@ public partial class ProjectEditorWindow : Window
         RefreshDetails();
         RefreshHierarchy();
         Loaded += (_, _) => AdjustFields();
-        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks || ProjectContactsView.IsChanging) e.Cancel = true; };
+        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks || _isCreatingCalendarEvent || ProjectContactsView.IsChanging) e.Cancel = true; };
     }
 
     private void RefreshDetails()
@@ -523,6 +525,129 @@ public partial class ProjectEditorWindow : Window
             AppLog.Error(operation, $"Task editor or refresh failed; projectId={_project.Id}; taskId={task.Id}; saved={saved}", ex);
             MessageBox.Show(this, saved ? $"המשימה נשמרה, אך רענון הנתונים נכשל.\n{ex.Message}" : $"לא ניתן לפתוח את עורך המשימה.\n{ex.Message}",
                 "שגיאה", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void CalendarOptions_Click(object sender, RoutedEventArgs e)
+    {
+        if (_isCreatingCalendarEvent || _isExporting || _isUpdatingFileLinks || ProjectContactsView.IsChanging) return;
+        if (sender is Button { ContextMenu: { } menu } button)
+        {
+            menu.PlacementTarget = button;
+            menu.IsOpen = true;
+        }
+    }
+
+    private async void OpenCalendarEvent_Click(object sender, RoutedEventArgs e) =>
+        await CreateCalendarEventAsync(sender, openEvent: true);
+
+    private async void SaveCalendarEvent_Click(object sender, RoutedEventArgs e) =>
+        await CreateCalendarEventAsync(sender, openEvent: false);
+
+    private async Task CreateCalendarEventAsync(object sender, bool openEvent)
+    {
+        if (_isCreatingCalendarEvent || _isExporting || _isUpdatingFileLinks || ProjectContactsView.IsChanging) return;
+        if (sender is not MenuItem { Tag: string tag }) return;
+        ProjectCalendarDateKind kind;
+        DatePicker datePicker;
+        string dateLabel;
+        switch (tag)
+        {
+            case "Delivery":
+                kind = ProjectCalendarDateKind.Delivery;
+                datePicker = DeliveryDatePicker;
+                dateLabel = "אספקה";
+                break;
+            case "FollowUp":
+                kind = ProjectCalendarDateKind.FollowUp;
+                datePicker = FollowUpDatePicker;
+                dateLabel = "מעקב";
+                break;
+            default:
+                return;
+        }
+
+        const string operation = "UI.Project.Calendar";
+        if (Validation.GetHasError(datePicker) || datePicker.SelectedDate is not DateTime selectedDate ||
+            selectedDate.Date == DateTime.MaxValue.Date)
+        {
+            AppLog.Warn(operation, $"Invalid or missing date; projectId={_project.Id}; kind={kind}");
+            MessageBox.Show(this, $"יש לבחור תאריך {dateLabel} תקין לפני הוספה ליומן.", "יומן Outlook",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        // Work with the current editor values, including dates not yet saved to SQLite.
+        var snapshot = _project.Clone();
+        DateTime date = selectedDate.Date;
+        string? path = null;
+        _isCreatingCalendarEvent = true;
+        ProjectDetailsScroll.IsEnabled = false;
+        EditorActions.IsEnabled = false;
+        try
+        {
+            if (!openEvent)
+            {
+                var dialog = new SaveFileDialog
+                {
+                    Title = "שמירת קובץ אירוע ליומן Outlook",
+                    Filter = "iCalendar (*.ics)|*.ics",
+                    DefaultExt = ".ics",
+                    AddExtension = true,
+                    ValidateNames = true,
+                    OverwritePrompt = true,
+                    FileName = ProjectCalendarService.SuggestedFileName(kind, date)
+                };
+                if (dialog.ShowDialog(this) != true) return;
+                if (!string.Equals(Path.GetExtension(dialog.FileName), ".ics", StringComparison.OrdinalIgnoreCase))
+                {
+                    MessageBox.Show(this, "יש לבחור קובץ עם סיומת .ics.", "יומן Outlook",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+                path = dialog.FileName;
+            }
+
+            AppLog.Info(operation, $"Calendar event requested; projectId={snapshot.Id}; kind={kind}; date={date:yyyy-MM-dd}; open={openEvent}");
+            string contents = ProjectCalendarService.BuildEvent(snapshot, kind, date);
+            if (openEvent)
+            {
+                string temporaryFile = await Task.Run(() => ProjectCalendarService.CreateTemporaryFile(contents));
+                try
+                {
+                    await Task.Run(() => ProjectCalendarService.OpenFile(temporaryFile));
+                    AppLog.Info(operation, $"Shell launch requested; projectId={snapshot.Id}; kind={kind}");
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error(operation, $"Calendar shell launch failed; projectId={snapshot.Id}; kind={kind}", ex);
+                    MessageBox.Show(this,
+                        "קובץ האירוע נוצר, אך לא ניתן לפתוח אותו אוטומטית. בחר באפשרות 'שמור קובץ לייבוא ל-Outlook' וייבא אותו ליומן.\n" + ex.Message,
+                        "פתיחת אירוע Outlook", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+            }
+            else
+            {
+                // The user explicitly selected the destination and approved any overwrite.
+                string destination = path!;
+                await Task.Run(() => ProjectCalendarService.SaveFile(destination, contents));
+                AppLog.Info(operation, $"Calendar file saved; projectId={snapshot.Id}; kind={kind}");
+                MessageBox.Show(this,
+                    "קובץ האירוע נשמר.\n\nב-Outlook החדש: פתח את לוח השנה, בחר 'הוסף לוח שנה', 'העלה מקובץ' ובחר את הקובץ ואת היומן הרצוי.\n\n" + destination,
+                    "יומן Outlook", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error(operation, $"Calendar export failed; projectId={snapshot.Id}; kind={kind}", ex);
+            MessageBox.Show(this, $"לא ניתן ליצור את קובץ האירוע.\n{ex.Message}", "יומן Outlook",
+                MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isCreatingCalendarEvent = false;
+            ProjectDetailsScroll.IsEnabled = true;
+            EditorActions.IsEnabled = true;
         }
     }
 

@@ -10,11 +10,11 @@ none
 false
 TRACE;DEBUG;NET;NET8_0;NETCOREAPP;WINDOWS;WINDOWS7_0;NET5_0_OR_GREATER;NET6_0_OR_GREATER;NET7_0_OR_GREATER;NET8_0_OR_GREATER;NETCOREAPP3_0_OR_GREATER;NETCOREAPP3_1_OR_GREATER;WINDOWS7_0_OR_GREATER
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\App.xaml
-9-1036418782
+10-1027007702
 4435585709
-31-774909679
+38159970118
 2121895680979
-Views\ContactAssignmentsWindow.xaml;Views\ContactDirectoryView.xaml;Views\ContactEditorWindow.xaml;Views\DatabaseSettingsWindow.xaml;Views\DeliveryGanttWindow.xaml;Views\MainWindow.xaml;Views\ProjectEditorWindow.xaml;Views\ProjectFileLinkEditorWindow.xaml;Views\TaskEditorWindow.xaml;
+Views\ContactAssignmentsWindow.xaml;Views\ContactDirectoryView.xaml;Views\ContactEditorWindow.xaml;Views\DatabaseSettingsWindow.xaml;Views\DeliveryGanttWindow.xaml;Views\MainWindow.xaml;Views\OutlookAppointmentWindow.xaml;Views\ProjectEditorWindow.xaml;Views\ProjectFileLinkEditorWindow.xaml;Views\TaskEditorWindow.xaml;
 
-False
+True
 

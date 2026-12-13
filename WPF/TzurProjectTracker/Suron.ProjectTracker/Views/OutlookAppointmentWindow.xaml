@@ -1,0 +1,103 @@
+<Window x:Class="Suron.ProjectTracker.Views.OutlookAppointmentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="הוספת אירוע ליומן Outlook"
+        Width="530" Height="680" MinWidth="440" MinHeight="600"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FlowDirection="RightToLeft">
+    <Grid Background="{StaticResource Canvas}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" Padding="22,18"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,0,0,1">
+            <StackPanel>
+                <TextBlock x:Name="DialogHeading" Style="{StaticResource Heading}"
+                           Text="הוספת אירוע ליומן Outlook" />
+                <TextBlock Margin="0,6,0,0" Style="{StaticResource Caption}" TextWrapping="Wrap"
+                           Text="הפרטים ייפתחו כטיוטה ב-Outlook. האירוע יתווסף ליומן רק לאחר שמירה ב-Outlook." />
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Border Margin="20" Style="{StaticResource PanelCard}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="נושא האירוע *" />
+                    <TextBox x:Name="SubjectBox" Margin="0,0,0,14"
+                             Text="{Binding Subject, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="נושא האירוע" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="תאריך *" />
+                    <DatePicker Margin="0,0,0,14"
+                                SelectedDate="{Binding SelectedDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                AutomationProperties.Name="תאריך האירוע" />
+
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="שעת התחלה" />
+                            <ComboBox FlowDirection="LeftToRight"
+                                      ItemsSource="{Binding Hours}"
+                                      SelectedItem="{Binding Hour, Mode=TwoWay}"
+                                      ItemStringFormat="{}{0:00}"
+                                      AutomationProperties.Name="שעת התחלה" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Style="{StaticResource FieldLabel}" Text="דקות" />
+                            <ComboBox FlowDirection="LeftToRight"
+                                      ItemsSource="{Binding Minutes}"
+                                      SelectedItem="{Binding Minute, Mode=TwoWay}"
+                                      ItemStringFormat="{}{0:00}"
+                                      AutomationProperties.Name="דקת התחלה" />
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="משך האירוע (בדקות)" />
+                    <ComboBox Margin="0,0,0,14" FlowDirection="LeftToRight"
+                              ItemsSource="{Binding Durations}"
+                              SelectedItem="{Binding DurationMinutes, Mode=TwoWay}"
+                              AutomationProperties.Name="משך האירוע" />
+
+                    <TextBlock Style="{StaticResource FieldLabel}" Text="גרסת Outlook / סוג חשבון" />
+                    <ComboBox Margin="0,0,0,12" FlowDirection="LeftToRight"
+                              ItemsSource="{Binding Targets}"
+                              DisplayMemberPath="DisplayName"
+                              SelectedItem="{Binding SelectedTarget, Mode=TwoWay}"
+                              AutomationProperties.Name="סוג Outlook" />
+
+                    <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap"
+                               MinHeight="32" FontSize="12" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasError}" Value="True">
+                                        <Setter Property="Foreground" Value="{StaticResource Danger}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Background="White" Padding="20,14"
+                BorderBrush="{StaticResource Border}" BorderThickness="0,1,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button Margin="0,0,8,0" MinWidth="152" Style="{StaticResource PrimaryButton}"
+                        Content="פתח ב-Outlook" Command="{Binding OpenCommand}" IsDefault="True" />
+                <Button MinWidth="85" Style="{StaticResource SubtleButton}"
+                        Content="סגור" IsCancel="True" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

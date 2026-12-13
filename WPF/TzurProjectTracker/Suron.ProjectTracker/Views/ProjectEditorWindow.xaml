@@ -182,16 +182,9 @@
                                                         SelectedDate="{Binding DeliveryDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                             <Button Grid.Column="1" Margin="8,0,0,0"
                                                     Style="{StaticResource ProjectCalendarButtonStyle}"
-                                                    Click="CalendarOptions_Click"
+                                                    Tag="Delivery" Click="OpenProjectCalendar_Click"
                                                     AutomationProperties.Name="הוספת תאריך אספקה ליומן Outlook"
-                                                    ToolTip="יצירת אירוע עבור תאריך אספקה ביומן Outlook">
-                                                <Button.ContextMenu>
-                                                    <ContextMenu Placement="Bottom" FlowDirection="RightToLeft">
-                                                        <MenuItem Header="פתח אירוע ב-Outlook" Tag="Delivery" Click="OpenCalendarEvent_Click" />
-                                                        <MenuItem Header="שמור קובץ לייבוא ל-Outlook (.ics)" Tag="Delivery" Click="SaveCalendarEvent_Click" />
-                                                    </ContextMenu>
-                                                </Button.ContextMenu>
-                                            </Button>
+                                                    ToolTip="יצירת אירוע עבור תאריך אספקה ביומן Outlook" />
                                         </Grid>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,12,16">
@@ -205,16 +198,9 @@
                                                         SelectedDate="{Binding FollowUpDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                             <Button Grid.Column="1" Margin="8,0,0,0"
                                                     Style="{StaticResource ProjectCalendarButtonStyle}"
-                                                    Click="CalendarOptions_Click"
+                                                    Tag="FollowUp" Click="OpenProjectCalendar_Click"
                                                     AutomationProperties.Name="הוספת תאריך מעקב ליומן Outlook"
-                                                    ToolTip="יצירת אירוע עבור תאריך מעקב ביומן Outlook">
-                                                <Button.ContextMenu>
-                                                    <ContextMenu Placement="Bottom" FlowDirection="RightToLeft">
-                                                        <MenuItem Header="פתח אירוע ב-Outlook" Tag="FollowUp" Click="OpenCalendarEvent_Click" />
-                                                        <MenuItem Header="שמור קובץ לייבוא ל-Outlook (.ics)" Tag="FollowUp" Click="SaveCalendarEvent_Click" />
-                                                    </ContextMenu>
-                                                </Button.ContextMenu>
-                                            </Button>
+                                                    ToolTip="יצירת אירוע עבור תאריך מעקב ביומן Outlook" />
                                         </Grid>
                                     </StackPanel>
                                     <StackPanel Margin="0,0,0,16">

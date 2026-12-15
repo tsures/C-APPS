@@ -1,45 +1,92 @@
-# Suron Project Tracker — WPF / SQLite
+# Tsur Project Tracker
 
-Windows desktop project and task tracker built from `Production_Work_Tracker_NO_MACRO.xlsx`.
-Hebrew interface with right-to-left layout, responsive window sizes, and a local SQLite database.
+**Tsur Project Tracker** is a Windows desktop application for tracking projects, production work, tasks, contacts, follow-up dates, and delivery deadlines. It is built with **C# / WPF on .NET 8**, uses a **Hebrew right-to-left interface**, and stores application data in **SQLite**.
 
-## Included
+The application originated from the `Production_Work_Tracker_NO_MACRO.xlsx` workbook and has grown into a standalone project-management tool. It does not require Microsoft Excel or SQL Server to run.
 
-- **Starter database** (`Assets/starter.db`) populated with the workbook's **10 actual projects** (2 active, 8 inactive), 2 historical notes, and 0 real tasks. Placeholder W-011..W-200 and T-001..T-300 rows are deliberately not imported.
-- **Dashboard** for active projects, overdue follow-ups, missing follow-up dates, overdue deliveries, deliveries due in 7 days, and overdue tasks.
-- **Projects** with search, active-only filter, creation, editing, Excel re-import, and computed tracking/delivery statuses.
-- **Tasks** with searchable list, status filter, assignable project, owner, priority, dates, create/edit/delete.
-- **History** of project notes and audit events. Changes to the last note append a new entry rather than deleting the old note.
-- **SQLite backup**, performed through the SQLite backup API instead of copying a live WAL file.
-- **Responsive WPF**: collapsible navigation at <1100 DIP, compact header at <720 DIP, card layouts replacing DataGrids at <800 DIP, and one-column edit forms at <760 / <690 DIP.
+> **Project naming:** The user-facing project name is **Tsur Project Tracker**. Existing solution paths, assemblies, and C# namespaces retain `Suron.ProjectTracker` for compatibility.
 
-## Requirements
+## Features
 
-- Windows 10 or 11, x64 recommended.
-- .NET 8 SDK for building (or Visual Studio with .NET desktop development workload).
-- Internet access to restore the NuGet packages once (Microsoft.Data.Sqlite 8.0.34, ClosedXML 0.104.2, Microsoft.Web.WebView2 1.0.3967.48, and the existing configuration package).
-- Microsoft Edge WebView2 Runtime on workstations using PDF export (offline installation supported; no Internet connection is needed to render a report).
-- No Microsoft Excel installation or SQL Server required.
+| Area | Capabilities |
+| --- | --- |
+| Dashboard | Active projects, overdue follow-ups, missing follow-up dates, upcoming or overdue deliveries, and overdue tasks. |
+| Projects | Create, edit, search, filter, and track projects, customers, order numbers, quantities, statuses, and important dates. |
+| Project hierarchy | Assign master projects and child projects while preserving each project's own details and tasks. |
+| Delivery Gantt | Timeline view for master projects and their related work, with week/month navigation, searching, and delivery/follow-up indicators. |
+| Tasks | Assign tasks to projects, track owners, priorities, due dates, notes, and workflow statuses. |
+| Contacts | Central contact directory, business information, active/inactive status, and many-to-many project assignments. |
+| Linked files | Associate local, network, or SharePoint file URLs/paths with a project; drag multiple files from Windows Explorer to add their paths. |
+| Project reports | Export A4, RTL PDF reports with project information, tasks, notes, and update history. |
+| Calendar | Prepare Outlook calendar events for project delivery and follow-up dates; support available calendar/ICS targets. |
+| History and audit | Append-only project/task updates and a separate business activity history. |
+| Database management | Select, inspect, back up, create, and restore SQLite databases from the application. |
+| Diagnostics | Local structured JSON Lines logging for application and repository operations. |
 
-## Run in Visual Studio
+### Linked files: references only
 
-1. Open `Suron.ProjectTracker/Suron.ProjectTracker.csproj`.
-2. Restore NuGet dependencies (Visual Studio does this automatically).
-3. Set the application as the startup project and press **F5**.
+In **Project Details → קבצים מקושרים**, users can add file references manually or drag and drop multiple files from Windows File Explorer.
 
-Or in PowerShell:
+- Only the **original file path** is saved; the application does **not** copy, upload, move, or modify the dropped file.
+- The grid displays the **file name** and a **file-type icon**. Hover over the file name to see the **complete path**.
+- Existing **Open**, **Edit**, and **Remove** actions remain available. Removing a reference does not delete its source file.
+- A project must be saved before file references can be added.
+- References may point to local files, UNC/network paths, or supported web/SharePoint URLs. Opening a target depends on its availability and the current user's access rights.
 
-```powershell
-cd .\Suron.ProjectTracker
-dotnet restore
-dotnet run
+## Technology
+
+- **Language:** C#
+- **UI:** WPF, .NET 8 (`net8.0-windows`)
+- **Storage:** SQLite via `Microsoft.Data.Sqlite`
+- **Excel import:** ClosedXML
+- **PDF generation:** Microsoft Edge WebView2 local printing
+- **Configuration:** External `App.config`
+- **Target platform:** Windows 10 / 11
+
+The repository's project file defines the dependency versions; use NuGet restore rather than maintaining package versions manually in this README.
+
+## Getting started
+
+### Prerequisites
+
+- Windows 10 or Windows 11.
+- Visual Studio 2022 with the **.NET desktop development** workload, or the **.NET 8 SDK**.
+- Internet access for the initial NuGet package restore, unless the packages are available in a local cache.
+- Microsoft Edge **WebView2 Runtime** for PDF generation.
+
+### Build and run
+
+Open the solution in Visual Studio:
+
+```text
+Suron.ProjectTracker/Suron.ProjectTracker.sln
 ```
 
-To create a self-contained Windows publication, execute `build.ps1` from the root directory. The output goes to `publish/`.
+Set `Suron.ProjectTracker` as the startup project and press **F5**.
 
-## Storage and data handling
+Alternatively, run the following commands in **PowerShell** from the repository root:
 
-The SQLite database path is configured through `Suron.ProjectTracker/App.config`:
+```powershell
+dotnet restore .\Suron.ProjectTracker\Suron.ProjectTracker.sln
+dotnet build .\Suron.ProjectTracker\Suron.ProjectTracker.sln --configuration Debug
+dotnet run --project .\Suron.ProjectTracker\Suron.ProjectTracker.csproj
+```
+
+### Publish a Windows build
+
+Run the repository's publishing script from PowerShell:
+
+```powershell
+.\build.ps1
+```
+
+This publishes a **self-contained, single-file `win-x64` release** into the `publish/` directory. The `App.config` file is distributed separately from the executable so the database connection can be configured without rebuilding.
+
+> A self-contained publication still requires the **WebView2 Runtime** for PDF reports.
+
+## Database configuration
+
+The application stores its database path in the **external** `App.config` file located alongside the running executable:
 
 ```xml
 <appSettings>
@@ -47,65 +94,87 @@ The SQLite database path is configured through `Suron.ProjectTracker/App.config`
 </appSettings>
 ```
 
-At runtime the app reads an external **`App.config` located next to the executable** (not the generated `.dll.config`). The project copies `App.config` to build and publish output and excludes it from single-file bundling, so you can edit it without recompiling. The setting accepts an absolute path (including a UNC path), environment variables such as `%LOCALAPPDATA%`, or a relative path resolved against the application directory. Restart the app after changing it.
+`DatabasePath` supports absolute Windows paths, UNC paths, environment variables, and paths relative to the application directory.
 
-To change the location from the running application, click **הגדרות מסד נתונים** in the footer. The dialog displays the active database path and the editable value from the external `App.config`. Enter a path or browse to an existing SQLite database, then click **שמור נתיב**. The application validates that the database can be read and contains the six required Project Tracker tables before saving. Validation errors and configuration write errors leave the dialog open. The new setting applies after restarting; the active connection and current database path are not switched during the session.
+From within the application, use **ניהול מסד נתונים** (Database Management) to:
 
-The application must have permission to write the external `App.config` in its installation directory. If the configured database is missing or inaccessible at startup, the application displays the error and offers selection of an existing database file. A valid saved path triggers a new startup attempt; cancelling closes the application. It never creates or copies a replacement database automatically. Changing `DatabasePath` does **not** move any existing database.
+- View the currently active database.
+- Run integrity checks and create a consistent backup.
+- Create a new empty database or restore a backup **to a new destination file**.
+- Select an existing database and save its path for the next launch.
 
-Future launches retain the data at the configured path; rebuilding the application does not overwrite it. Backup using the button on the Projects page. Avoid putting the live `.db` on a OneDrive/SharePoint sync folder or a network share during concurrent editing.
+**Changing the configured database path takes effect only after restarting the application.** Changing the path does not move existing data. The application validates a selected database before accepting it, and it does not silently create a replacement if the configured database is missing.
 
-The Excel importer reads the Hebrew worksheets `פרטי עבודות` and `משימות שוטפות` and only imports project rows with real fields (B:N) and task rows with a nonempty action description (E). It **updates records with matching W-/T- codes**, so the app asks before replacing previously edited values. If any parsed task refers to an unknown project, the import is rolled back.
+The runtime must have permission to write `App.config` if users need to change the path through the UI.
 
-The computed follow-up status matches the workbook's original rules:
+### Data safety
 
-- Inactive: `לא פעיל`
-- Completed: `נסגר`
-- Missing follow-up date: `חסר תאריך מעקב`
-- Past follow-up date: `באיחור`
-- Today: `היום`
-- 1–3 days: `בקרוב`
-- Later: `תקין`
+- Keep a backup of the SQLite database before deployments or bulk imports.
+- An application update should **preserve the deployed `App.config`** and the database file.
+- SQLite backups use SQLite's backup API rather than copying a potentially live WAL database file.
+- The application is a **local, single-user-oriented desktop application**, not a multi-user database server. Do not assume concurrent editing over a network share or a OneDrive/SharePoint-synchronized database is supported.
+- The starter database (`Suron.ProjectTracker/Assets/starter.db`) is seed data, **not** the runtime database to overwrite during updates.
 
-**Delivery status is computed independently**; a project can simultaneously be missing a follow-up date and be overdue for delivery.
+## Importing the original workbook
 
-The database is stored per Windows account. This is a **local single-user first release**, not a multi-user central service.
+The Excel import reads the Hebrew worksheets:
 
-## Project structure
+- `פרטי עבודות` — project data.
+- `משימות שוטפות` — task data.
+
+Project and task records are matched using their existing `W-` and `T-` codes. Matching records may be updated, so the application requests confirmation before replacing existing edits. An import with task references to unknown projects is rolled back.
+
+The included starter database was originally seeded with **10 real projects** from the source workbook (2 active, 8 inactive), 2 historical notes, and no real tasks. Workbook placeholder rows were excluded.
+
+## Tracking rules
+
+Project follow-up status is calculated from activity, completion status, and the follow-up date:
+
+| Condition | Status |
+| --- | --- |
+| Inactive project | `לא פעיל` |
+| Completed project | `נסגר` |
+| Missing follow-up date | `חסר תאריך מעקב` |
+| Follow-up date passed | `באיחור` |
+| Follow-up due today | `היום` |
+| Follow-up due in 1–3 days | `בקרוב` |
+| Later follow-up | `תקין` |
+
+Delivery status is calculated **separately** from follow-up status. A project can have a missing follow-up date while its delivery date is overdue.
+
+Task workflow statuses are:
+
+`התחלה` → `בטיפול` → `בעבודה` → `סיום`
+
+Legacy task statuses are normalized when read or subsequently saved. Completed tasks are excluded from overdue task counts.
+
+## Reports and calendar integration
+
+### PDF reports
+
+Select **הפק דוח PDF** in Project Details to generate an A4, right-to-left PDF. Reports contain the project's current form values, linked tasks, notes, history, and calculated statuses.
+
+- The report includes **unsaved form edits** but exporting does **not** save them to SQLite.
+- Long update histories can span multiple PDF pages.
+- Rendering uses local WebView2 facilities; project report content is not intentionally submitted to an external reporting service.
+
+### Outlook events
+
+Use the calendar actions beside the project's delivery or follow-up dates to prepare an Outlook event. The event is a **draft**; it is only added to the calendar after the user completes the action in Outlook. Available methods depend on the Outlook version and account configuration.
+
+## Diagnostics
+
+Diagnostic logs are written as **JSON Lines (`.jsonl`)** independently of the SQLite `ActivityLog` table.
+
+Default log directory:
 
 ```text
-Suron.ProjectTracker/
-  App.xaml[.cs]                Shared styles and startup
-  Models/Records.cs            Project/task/updates and tracking rules
-  Data/ProjectRepository.cs    SQLite schema, CRUD, transaction-based XLSX import, backup
-  Infrastructure/              ObservableObject and RelayCommand
-  ViewModels/MainViewModel.cs  Navigation, filters, summaries, actions
-  Views/MainWindow.xaml[.cs]   Dashboard, project/task lists, activity, responsive switching
-  Views/ProjectEditorWindow.*  Project details, notes, linked tasks
-  Views/TaskEditorWindow.*     Task CRUD editor
-  Assets/starter.db            Initial data from workbook
+%LOCALAPPDATA%\Suron\ProjectTracker\Logs
 ```
 
-## Validation status
+If that directory is unavailable, the logger attempts a fallback under `%TEMP%` and then .NET Trace output. Logs include timestamps, severity, operation/session identifiers, durations, and exception details. Log files rotate at approximately 5 MB with best-effort retention of 30 days.
 
-The SQLite starter database is validated with `PRAGMA integrity_check` and `PRAGMA foreign_key_check`. All XAML files are XML-validated, static resources and named event handlers are checked, and CRUD is smoke-tested against the SQLite schema via `tests/verify_project.py`. The offline checks in `tests/verify_database_settings.py` verify settings UI wiring, the missing-file startup guard and the no-create connection mode. These are static regression checks, not a substitute for running the WPF application.
-
-**The WPF application could not be compiled or executed in the authoring environment (Linux, no Windows .NET desktop toolchain).** Run `dotnet build` or F5 on Windows to complete a true compiler and UI validation pass.
-
-
-## Diagnostic logging and user actions
-
-`Infrastructure/AppLog.cs` adds an independent, thread-safe local JSON Lines diagnostic logger. It does not write to SQLite, does not replace the existing `ActivityLog` business audit table, and adds no NuGet dependency. Logging failures are isolated from application operations.
-
-**Default location:** `%LOCALAPPDATA%\Suron\ProjectTracker\Logs`.
-
-If the primary location is unavailable, the logger switches for the rest of that process to `%TEMP%\Suron\ProjectTracker\Logs`. If both are unavailable, it attempts to write to the .NET Trace output. Each process has a unique session ID and file name (`tracker-YYYYMMDD-<session>-001.jsonl`); files roll by UTC date and approximately 5 MB, and old log files are cleaned up on first use (30-day best-effort retention). Individual records are appended and closed immediately rather than buffered in memory. A single exceptionally large record may exceed the size threshold.
-
-Each record contains UTC time, sequence, severity (`DEBUG`, `INFO`, `WARN`, `ERROR`, `FATAL`), session and operation IDs, process/thread IDs, Windows username, machine name, event name, message, and exception details when applicable. Repository operations record elapsed milliseconds and success or failure; nested operations include a parent ID in their START message. Exception records preserve stack traces and inner exceptions, subject to best-effort URL and credential redaction. Unhandled exception hooks log without suppressing existing exception behavior.
-
-Coverage includes startup/shutdown, database connection and recovery, configuration validation and saves, navigation, selection, searches (length/count only, not text), filtering, refresh, project/task editor actions and validation, delete confirmations, import and backup, SQLite query counts and transaction commits. Import failure logs identify the parsing row or upsert stage; successful imports log totals rather than every row. A committed DB operation remains distinguishable from a later refresh/UI failure. No SQL parameter payloads, project/task descriptions, notes, workbook cell values or external link URLs are intentionally recorded. File paths, record IDs, Windows identities and library exception text can still be sensitive; treat logs as internal diagnostic records.
-
-### Inspect logs in PowerShell
+To inspect the latest log in PowerShell:
 
 ```powershell
 $logDir = Join-Path $env:LOCALAPPDATA 'Suron\ProjectTracker\Logs'
@@ -117,32 +186,78 @@ Get-ChildItem $logDir -Filter 'tracker-*.jsonl' |
     Select-Object timestampUtc, sequence, level, operation, message, exception
 ```
 
-To reconstruct a session, filter all files by the same session ID and sort parsed records by `sequence`. The independent SQLite activity table continues to hold committed business events. The diagnostic files are not a tamper-proof or centralized audit system.
+Logs may contain user identities, paths, record IDs, and exception messages. Handle them as internal diagnostic data.
 
-### Offline verification
+## Testing
 
-Run `python tests/verify_logging.py` for source coverage, `python tests/verify_database_settings.py` for startup/settings checks, and `python tests/verify_project.py` for XAML and starter database smoke checks. These checks do not execute the C# logger or Windows WPF runtime. Build and exercise startup recovery, editor cancellation/save, import, backup, and exception logging on Windows.
+The repository includes lightweight offline verification scripts under `tests/`, alongside dedicated .NET test projects.
 
-## Project PDF report
+### Offline regression checks
 
-Open a project and click **הפק דוח PDF** in the editor footer. Choose a PDF destination. When the export succeeds, the editor offers to open it in the default PDF viewer.
+From the repository root, with Python available:
 
-The A4 RTL report includes all project form fields, current note, computed delivery/follow-up status, the OneNote link, linked tasks with owners, priorities, dates and notes, and every saved project update (including entries beyond the editor's 100-item display limit). The form's current values are exported, including unsaved edits; a new project is labelled as a draft. Export does not save project edits or change the database. Multiple pages are written to one PDF, with no intentional note or history truncation.
+```powershell
+python .\tests\verify_project.py
+python .\tests\verify_database_settings.py
+python .\tests\verify_project_file_links.py
+python .\tests\verify_project_file_drop.py
+python .\tests\verify_contact_management.py
+python .\tests\verify_project_hierarchy.py
+python .\tests\verify_master_gantt.py
+python .\tests\verify_project_report.py
+python .\tests\verify_task_management.py
+python .\tests\verify_logging.py
+```
 
-The report uses embedded HTML templates and Microsoft Edge WebView2's local PDF printing API. No report data is sent to a remote service; the document is served to the browser in memory, requests for other resources are blocked, and the browser uses an InPrivate controller. A WebView2 runtime is required even for the self-contained publish. The destination is replaced only after the staging PDF is generated and checked. If the target cannot be written or the runtime is missing, the user receives an error and can retry.
+These checks cover source/XAML wiring and selected SQLite behavior. They **do not substitute for compiling and interacting with the WPF application on Windows**.
 
-### Verification
+### .NET tests
 
-- `python tests/verify_project_report.py` checks XAML wiring, template field coverage, and both the limited and unlimited history SQL queries using SQLite.
-- `dotnet run --project tests/ProjectReport.Tests` exercises the actual C# report builder, including escaping, missing data, 125 updates and date statuses.
-- On Windows, run `dotnet build`, open an existing project, change the quantity or note without saving, export a PDF, and confirm that the exported values are current while SQLite remains unchanged. Also test an empty draft, a project with more than 100 updates, cancellation of Save As, a locked/unwritable destination, repeated exports, and the `build.ps1` self-contained publication.
+For checkouts containing the separate MSTest project (`tests/Suron.ProjectTracker.Tests/`), run:
 
-The offline Python checks passed in the authoring environment. The HTML templates were separately rendered with synthetic data in WeasyPrint and visually inspected; a 19-page stress test preserved 20 long task notes and 125 update markers. The environment had no .NET SDK or Windows WPF/WebView2 runtime, so the actual C# tests, build, native PDF generation and publish remain unverified.
+```powershell
+dotnet test .\tests\Suron.ProjectTracker.Tests\Suron.ProjectTracker.Tests.csproj --configuration Debug
+```
 
-### Project task management
+This covers file-link handling, tracking rules, contact rules, and repository workflows. It can also be run from **Visual Studio → Test → Test Explorer**.
 
-Every task in the project editor has an `עריכת משימה` action. It opens the existing task editor with all fields available (title, owner, linked project, status, priority, opening date, due date, and note). Saving a task commits it independently of project edits; the project task list reloads on successful save and the main screen refreshes after the project editor closes. Cancelling the task editor does not persist its edits.
+The repository also contains standalone .NET verification projects for report generation, database management, and the delivery Gantt. For example:
 
-Task workflow statuses are now `התחלה` (default), `בטיפול`, `בעבודה`, and `סיום`. Legacy values are normalized when read and on subsequent writes: `חדש`/`פתוח`/blank → `התחלה`; `ממתין` → `בטיפול`; `בביצוע` → `בעבודה`; `הושלם / נסגר` → `סיום`. Unknown historical values are preserved and require selecting a supported status when manually editing the task. Existing databases are not rebuilt or bulk-updated; no schema migration is necessary. Finished tasks are excluded from overdue counts and included in the PDF completion count. Project-level statuses are unchanged.
+```powershell
+dotnet run --project .\tests\ProjectReport.Tests\ProjectReport.Tests.csproj
+dotnet run --project .\tests\DatabaseManagement.Tests\DatabaseManagement.Tests.csproj
+dotnet run --project .\tests\DeliveryGantt.Tests\DeliveryGantt.Tests.csproj
+```
 
-Verification: `python tests/verify_task_management.py` exercises XAML wiring and the actual repository SQLite statements using an isolated database. `dotnet run --project tests/ProjectReport.Tests` includes status normalization, deadlines and PDF regression assertions. Windows WPF runtime interaction must be tested on a Windows workstation.
+**Validation boundary:** Static checks and source inspection do not prove Windows build, native icon rendering, drag-and-drop interaction, or PDF printing. Run the .NET test suites and perform UI acceptance checks on a Windows development machine.
+
+## Repository layout
+
+```text
+.
+├── README.md
+├── build.ps1
+├── Suron.ProjectTracker/
+│   ├── Suron.ProjectTracker.sln
+│   ├── Suron.ProjectTracker.csproj
+│   ├── App.xaml / App.xaml.cs
+│   ├── App.config
+│   ├── Assets/                  # Starter database and application image
+│   ├── Data/                    # SQLite repository, contacts, database management
+│   ├── Infrastructure/          # Configuration, logging, file path validation, MVVM primitives
+│   ├── Models/                  # Project, task, contact, and Gantt records/rules
+│   ├── Reports/                 # PDF templates and rendering logic
+│   ├── Services/                # Outlook and calendar integration
+│   ├── ViewModels/              # Dashboard, contacts, Gantt, settings, calendar
+│   └── Views/                   # WPF windows and user controls
+└── tests/
+    ├── verify_*.py             # Offline regression checks
+    ├── ProjectReport.Tests/
+    ├── DatabaseManagement.Tests/
+    ├── DeliveryGantt.Tests/
+    └── Suron.ProjectTracker.Tests/  # MSTest suite, when merged into the checkout
+```
+
+## Current scope
+
+Tsur Project Tracker is intended for Windows desktop project tracking with a local SQLite database. Linked files are **references**, not managed attachments or uploads. Calculated delivery deadlines are **not** the same as item-level shipment or partial-delivery accounting.

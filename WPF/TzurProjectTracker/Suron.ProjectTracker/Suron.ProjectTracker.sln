@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.37824.6 d17.14
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Suron.ProjectTracker", "Suron.ProjectTracker.csproj", "{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Suron.ProjectTracker.Tests", "..\tests\Suron.ProjectTracker.Tests\Suron.ProjectTracker.Tests.csproj", "{B756F695-AACC-4EA3-A774-1C5F8A80BD7D}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{83304E8E-B5A0-8439-00EF-B6DEB6A7FC55}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B756F695-AACC-4EA3-A774-1C5F8A80BD7D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B756F695-AACC-4EA3-A774-1C5F8A80BD7D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B756F695-AACC-4EA3-A774-1C5F8A80BD7D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B756F695-AACC-4EA3-A774-1C5F8A80BD7D}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

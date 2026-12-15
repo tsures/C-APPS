@@ -23,4 +23,8 @@
     <None Update="App.config" CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Friend assembly: tests can exercise existing internal validators and SQLite test constructor. -->
+    <InternalsVisibleTo Include="Suron.ProjectTracker.Tests" />
+  </ItemGroup>
 </Project>

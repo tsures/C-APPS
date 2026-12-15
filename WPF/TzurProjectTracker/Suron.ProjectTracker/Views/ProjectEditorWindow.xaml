@@ -12,6 +12,8 @@
     SizeChanged="Editor_SizeChanged"
     WindowStartupLocation="CenterOwner">
     <Window.Resources>
+        <local:ProjectFileLinkNameConverter x:Key="ProjectFileLinkNameConverter" />
+        <local:ProjectFileLinkIconConverter x:Key="ProjectFileLinkIconConverter" />
         <Style x:Key="ProjectCalendarButtonStyle" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="Padding" Value="10,6" />
@@ -30,6 +32,20 @@
                     </DataTemplate>
                 </Setter.Value>
             </Setter>
+        </Style>
+        <Style x:Key="ProjectFileDropZoneStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource Canvas}" />
+            <Setter Property="BorderBrush" Value="{StaticResource Accent}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Margin" Value="0,0,0,13" />
+            <Setter Property="MinHeight" Value="100" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.55" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="ProjectSectionTabStyle" TargetType="{x:Type TabItem}">
             <Setter Property="FontSize" Value="13" />
@@ -469,6 +485,20 @@
                                 <TextBlock Margin="0,0,0,8" Style="{StaticResource Caption}"
                                            Text="קישורים לקבצים מקומיים, ברשת או ב-SharePoint. שינויים בקישורים נשמרים בנפרד מפרטי הפרויקט."
                                            TextWrapping="Wrap" />
+                                <Border x:Name="FileLinkDropZone" Style="{StaticResource ProjectFileDropZoneStyle}"
+                                        AllowDrop="True" DragEnter="FileLinkDropZone_DragOver"
+                                        DragOver="FileLinkDropZone_DragOver" DragLeave="FileLinkDropZone_DragLeave"
+                                        Drop="FileLinkDropZone_Drop"
+                                        AutomationProperties.Name="אזור גרירת קבצים לצירוף נתיבים לפרויקט">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <TextBlock HorizontalAlignment="Center" FontSize="15" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Accent}" Text="גררו לכאן קובץ אחד או כמה קבצים" />
+                                        <TextBlock x:Name="FileLinkDropHint" Margin="0,6,0,0"
+                                                   HorizontalAlignment="Center" TextAlignment="Center"
+                                                   TextWrapping="Wrap" Style="{StaticResource Caption}"
+                                                   Text="יישמרו רק הנתיבים המקוריים, ללא העתקה או העלאה של הקבצים." />
+                                    </StackPanel>
+                                </Border>
                                 <TextBlock x:Name="NoFileLinksText" Style="{StaticResource Caption}" TextWrapping="Wrap"
                                            Text="טרם נוספו קישורים לקבצים." />
                                 <DataGrid x:Name="ProjectFileLinksGrid" AutoGenerateColumns="False" IsReadOnly="True"
@@ -476,10 +506,20 @@
                                           HeadersVisibility="Column" SelectionMode="Single" Visibility="Collapsed"
                                           ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto">
                                     <DataGrid.Columns>
-                                        <DataGridTemplateColumn Header="קובץ / קישור" Width="2*" MinWidth="125" SortMemberPath="Target">
+                                        <DataGridTemplateColumn Header="סוג" Width="52" CanUserSort="False">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
-                                                    <TextBlock Text="{Binding Target}" FlowDirection="LeftToRight" TextAlignment="Left"
+                                                    <Image Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                           Source="{Binding Target, Converter={StaticResource ProjectFileLinkIconConverter}}"
+                                                           ToolTip="{Binding Target}" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="שם הקובץ" Width="2*" MinWidth="125" SortMemberPath="Target">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding Target, Converter={StaticResource ProjectFileLinkNameConverter}}"
+                                                               FlowDirection="LeftToRight" TextAlignment="Left"
                                                                TextTrimming="CharacterEllipsis" ToolTip="{Binding Target}"
                                                                VerticalAlignment="Center" Margin="6,0" />
                                                 </DataTemplate>

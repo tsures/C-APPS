@@ -210,6 +210,7 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ContactEditorWindow.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\DatabaseSettingsWindow.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\DeliveryGanttWindow.baml
+C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\OutlookAppointmentWindow.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ProjectFileLinkEditorWindow.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\App.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ContactAssignmentsWindow.g.cs
@@ -218,6 +219,7 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\DatabaseSettingsWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\DeliveryGanttWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\MainWindow.g.cs
+C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\OutlookAppointmentWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ProjectEditorWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\ProjectFileLinkEditorWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\TaskEditorWindow.g.cs
@@ -241,5 +243,3 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Suron.ProjectTracker.pdb
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Suron.ProjectTracker.genruntimeconfig.cache
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\ref\Suron.ProjectTracker.dll
-C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\OutlookAppointmentWindow.baml
-C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Debug\net8.0-windows\Views\OutlookAppointmentWindow.g.cs

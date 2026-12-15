@@ -2,6 +2,11 @@ using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Windows.Data;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using System.Windows;
@@ -384,11 +389,114 @@ public partial class ProjectEditorWindow : Window
     private void DisplayFileLinks(List<ProjectFileLinkRecord> links)
     {
         AddFileLinkButton.IsEnabled = _project.Id != 0;
+        FileLinkDropZone.IsEnabled = _project.Id != 0;
+        if (!_isUpdatingFileLinks)
+        {
+            FileLinkDropHint.Text = _project.Id == 0
+                ? "יש לשמור את הפרויקט לפני שניתן להוסיף קבצים."
+                : "יישמרו רק הנתיבים המקוריים, ללא העתקה או העלאה של הקבצים.";
+            FileLinkDropHint.ClearValue(TextBlock.ForegroundProperty);
+        }
         FileLinksHeading.Text = $"קבצים מקושרים ({links.Count})";
         NoFileLinksText.Text = _project.Id == 0 ? "יש לשמור את הפרויקט לפני הוספת קישורים לקבצים." : "טרם נוספו קישורים לקבצים.";
         NoFileLinksText.Visibility = links.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ProjectFileLinksGrid.ItemsSource = links;
         ProjectFileLinksGrid.Visibility = links.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private void FileLinkDropZone_DragOver(object sender, DragEventArgs e)
+    {
+        bool canDrop = _project.Id != 0 && !_isUpdatingFileLinks &&
+                       e.Data.GetDataPresent(DataFormats.FileDrop);
+        e.Effects = !canDrop ? DragDropEffects.None
+            : (e.AllowedEffects & DragDropEffects.Link) != 0 ? DragDropEffects.Link
+            : (e.AllowedEffects & DragDropEffects.Copy) != 0 ? DragDropEffects.Copy
+            : DragDropEffects.None;
+        FileLinkDropZone.Background = (System.Windows.Media.Brush)FindResource(
+            e.Effects == DragDropEffects.None ? "Canvas" : "SoftAccent");
+        e.Handled = true;
+    }
+
+    private void FileLinkDropZone_DragLeave(object sender, DragEventArgs e)
+    {
+        FileLinkDropZone.Background = (System.Windows.Media.Brush)FindResource("Canvas");
+        e.Handled = true;
+    }
+
+    private async void FileLinkDropZone_Drop(object sender, DragEventArgs e)
+    {
+        FileLinkDropZone.Background = (System.Windows.Media.Brush)FindResource("Canvas");
+        e.Handled = true;
+
+        if (_project.Id == 0 || _isUpdatingFileLinks ||
+            !e.Data.GetDataPresent(DataFormats.FileDrop) ||
+            e.Data.GetData(DataFormats.FileDrop) is not string[] paths || paths.Length == 0)
+            return;
+
+        long projectId = _project.Id;
+        _isUpdatingFileLinks = true;
+        FileLinksPanel.IsEnabled = EditorActions.IsEnabled = false;
+        FileLinkDropHint.Text = "שומר קישורים לקבצים...";
+        try
+        {
+            // Use exactly the same validation and repository write path as the manual editor.
+            // Each dropped item stores a reference only; no file contents are opened or copied.
+            var result = await Task.Run(() =>
+            {
+                int added = 0;
+                int skipped = 0;
+                int failed = 0;
+                for (int index = 0; index < paths.Length; index++)
+                {
+                    string path = paths[index];
+                    if (Directory.Exists(path) || !ProjectFileTarget.TryNormalize(path, out var target))
+                    {
+                        skipped++;
+                        continue;
+                    }
+                    try
+                    {
+                        _repository.SaveProjectFileLink(new ProjectFileLinkRecord
+                        {
+                            ProjectId = projectId,
+                            Target = target,
+                            Description = string.Empty
+                        });
+                        added++;
+                    }
+                    catch (Exception ex)
+                    {
+                        failed++;
+                        AppLog.Error("UI.Project.FileLink.Drop.Save",
+                            $"projectId={projectId}; itemIndex={index}; itemCount={paths.Length}", ex);
+                    }
+                }
+                return (Added: added, Skipped: skipped, Failed: failed);
+            });
+
+            // Refresh from the database, preserving existing grid, actions and ordering.
+            var links = await Task.Run(() => _repository.GetProjectFileLinks(projectId));
+            DisplayFileLinks(links);
+            FileLinkDropHint.Text = $"נוספו {result.Added} קישורים. " +
+                                    (result.Skipped + result.Failed > 0
+                                        ? $"לא נוספו {result.Skipped + result.Failed} פריטים (תיקיות, נתיבים לא תקינים או שגיאות שמירה)."
+                                        : "הקבצים המקוריים לא שונו.");
+            FileLinkDropHint.Foreground = (System.Windows.Media.Brush)FindResource(
+                result.Skipped + result.Failed > 0 ? "Warning" : "Success");
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.Project.FileLink.Drop", $"projectId={projectId}; itemCount={paths.Length}", ex);
+            FileLinkDropHint.Text = "שמירת הקישורים או רענון הרשימה נכשלו. יש לבדוק את הקישורים הקיימים לפני ניסיון חוזר.";
+            FileLinkDropHint.Foreground = (System.Windows.Media.Brush)FindResource("Danger");
+            MessageBox.Show(this, $"לא ניתן להשלים את הפעולה.\n{ex.Message}",
+                "קישורים לקבצים", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _isUpdatingFileLinks = false;
+            FileLinksPanel.IsEnabled = EditorActions.IsEnabled = true;
+        }
     }
 
     private void AddFileLink_Click(object sender, RoutedEventArgs e)
@@ -621,5 +729,123 @@ public partial class ProjectEditorWindow : Window
     private void AdjustFields()
     {
         if (ProjectFields != null) ProjectFields.Columns = ActualWidth < 760 ? 1 : 2;
+    }
+}
+
+
+// Presentation-only converters. The stored link target is never changed.
+public sealed class ProjectFileLinkNameConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        return ProjectFileLinkPresentation.GetFileName(value as string);
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException();
+    }
+}
+
+public sealed class ProjectFileLinkIconConverter : IValueConverter
+{
+    private const uint FileAttributeNormal = 0x80;
+    private const uint ShgfiIcon = 0x00000100;
+    private const uint ShgfiSmallIcon = 0x00000001;
+    private const uint ShgfiUseFileAttributes = 0x00000010;
+    private static readonly Dictionary<string, ImageSource?> CachedIcons = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly object CacheLock = new();
+
+    public object? Convert(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        var target = value as string;
+        var fileName = ProjectFileLinkPresentation.GetFileName(target);
+        bool isWeb = Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
+                     (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+        string extension = Path.GetExtension(fileName);
+        string iconKey = !string.IsNullOrWhiteSpace(extension) && extension.Length <= 20
+            ? extension
+            : isWeb ? ".url" : ".file";
+
+        lock (CacheLock)
+        {
+            if (CachedIcons.TryGetValue(iconKey, out var icon)) return icon;
+            icon = LoadIcon(iconKey);
+            CachedIcons[iconKey] = icon;
+            return icon;
+        }
+    }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+    {
+        throw new NotSupportedException();
+    }
+
+    private static ImageSource? LoadIcon(string extension)
+    {
+        var info = new ShFileInfo();
+        try
+        {
+            // SHGFI_USEFILEATTRIBUTES resolves the registered file-type icon without touching the target file.
+            IntPtr result = SHGetFileInfo(extension, FileAttributeNormal, ref info,
+                (uint)Marshal.SizeOf<ShFileInfo>(),
+                ShgfiIcon | ShgfiSmallIcon | ShgfiUseFileAttributes);
+            if (result == IntPtr.Zero || info.IconHandle == IntPtr.Zero) return null;
+
+            var bitmap = Imaging.CreateBitmapSourceFromHIcon(info.IconHandle, Int32Rect.Empty,
+                BitmapSizeOptions.FromWidthAndHeight(20, 20));
+            bitmap.Freeze();
+            return bitmap;
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or
+                                   ExternalException or ArgumentException)
+        {
+            return null;
+        }
+        finally
+        {
+            if (info.IconHandle != IntPtr.Zero) DestroyIcon(info.IconHandle);
+        }
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct ShFileInfo
+    {
+        public IntPtr IconHandle;
+        public int IconIndex;
+        public uint Attributes;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 260)] public string DisplayName;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 80)] public string TypeName;
+    }
+
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SHGetFileInfo(string path, uint attributes, ref ShFileInfo info,
+        uint infoSize, uint flags);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool DestroyIcon(IntPtr handle);
+}
+
+internal static class ProjectFileLinkPresentation
+{
+    internal static string GetFileName(string? target)
+    {
+        if (string.IsNullOrWhiteSpace(target)) return string.Empty;
+
+        if (Uri.TryCreate(target, UriKind.Absolute, out var uri) &&
+            (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp))
+        {
+            // Ignore URL queries/fragments; decode only the final path segment.
+            string path = uri.AbsolutePath.TrimEnd('/');
+            int slash = path.LastIndexOf('/');
+            string segment = Uri.UnescapeDataString(path.Substring(slash + 1));
+            return segment.Length > 0 ? segment : uri.Host;
+        }
+
+        string normalized = target.TrimEnd('\\', '/');
+        int separator = normalized.LastIndexOfAny(['\\', '/']);
+        string name = normalized.Substring(separator + 1);
+        return name.Length > 0 ? name : target;
     }
 }

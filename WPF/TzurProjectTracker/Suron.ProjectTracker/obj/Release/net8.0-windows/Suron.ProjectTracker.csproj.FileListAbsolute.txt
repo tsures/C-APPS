@@ -60,6 +60,7 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Releas
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\DeliveryGanttWindow.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\OutlookAppointmentWindow.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ProjectFileLinkEditorWindow.baml
+C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ProjectOrderLinesView.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\App.baml
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ContactAssignmentsWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ContactDirectoryView.g.cs
@@ -70,6 +71,7 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Releas
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\OutlookAppointmentWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ProjectEditorWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ProjectFileLinkEditorWindow.g.cs
+C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\ProjectOrderLinesView.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Views\TaskEditorWindow.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\App.g.cs
 C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\obj\Release\net8.0-windows\Suron.ProjectTracker_Content.g.cs

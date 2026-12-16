@@ -18,5 +18,9 @@
     <ProjectReference Include="../../Suron.ProjectTracker/Suron.ProjectTracker.csproj" />
     <None Include="../../Suron.ProjectTracker/Views/ProjectEditorWindow.xaml"
           Link="Fixtures/ProjectEditorWindow.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Suron.ProjectTracker/Views/MainWindow.xaml"
+          Link="Fixtures/MainWindow.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../Suron.ProjectTracker/Views/ProjectOrderLinesView.xaml"
+          Link="Fixtures/ProjectOrderLinesView.xaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

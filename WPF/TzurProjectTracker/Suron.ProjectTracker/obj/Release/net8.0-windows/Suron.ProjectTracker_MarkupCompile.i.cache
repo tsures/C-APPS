@@ -16,5 +16,5 @@ C:\Users\zur\MyGIt\C-APPS\WPF\TzurProjectTracker\Suron.ProjectTracker\App.xaml
 2121895680979
 Views\ContactAssignmentsWindow.xaml;Views\ContactDirectoryView.xaml;Views\ContactEditorWindow.xaml;Views\DatabaseSettingsWindow.xaml;Views\DeliveryGanttWindow.xaml;Views\MainWindow.xaml;Views\OutlookAppointmentWindow.xaml;Views\ProjectEditorWindow.xaml;Views\ProjectFileLinkEditorWindow.xaml;Views\ProjectOrderLinesView.xaml;Views\TaskEditorWindow.xaml;
 
-True
+False
 

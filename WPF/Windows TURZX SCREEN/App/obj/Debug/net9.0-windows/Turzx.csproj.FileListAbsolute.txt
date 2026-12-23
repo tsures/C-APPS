@@ -1,0 +1,78 @@
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.exe
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.deps.json
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.runtimeconfig.json
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.dll
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.pdb
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\System.IO.Ports.dll
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-arm\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-arm64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-x64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-x86\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-arm\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-arm64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-bionic-arm64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-bionic-x64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-musl-arm\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-musl-arm64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-musl-x64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-x64\native\libSystem.IO.Ports.Native.so
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\maccatalyst-arm64\native\libSystem.IO.Ports.Native.dylib
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\maccatalyst-x64\native\libSystem.IO.Ports.Native.dylib
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\osx-arm64\native\libSystem.IO.Ports.Native.dylib
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\osx-x64\native\libSystem.IO.Ports.Native.dylib
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\unix\lib\net9.0\System.IO.Ports.dll
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\win\lib\net9.0\System.IO.Ports.dll
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.csproj.AssemblyReference.cache
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\MainWindow.baml
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\MainWindow.g.cs
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4_MarkupCompile.cache
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4.g.resources
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.AssemblyInfoInputs.cache
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.AssemblyInfo.cs
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.csproj.CoreCompileInputs.cache
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.csproj.Up2Date
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4.dll
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\refint\TurzxV4.dll
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4.pdb
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.genruntimeconfig.cache
+C:\Users\Levy\Downloads\Turzx_POC_v4\App\obj\Debug\net9.0-windows\ref\TurzxV4.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.exe
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.deps.json
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.runtimeconfig.json
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\TurzxV4.pdb
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\System.IO.Ports.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-arm\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-arm64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-x64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\android-x86\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-arm\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-arm64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-bionic-arm64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-bionic-x64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-musl-arm\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-musl-arm64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-musl-x64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\linux-x64\native\libSystem.IO.Ports.Native.so
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\maccatalyst-arm64\native\libSystem.IO.Ports.Native.dylib
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\maccatalyst-x64\native\libSystem.IO.Ports.Native.dylib
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\osx-arm64\native\libSystem.IO.Ports.Native.dylib
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\osx-x64\native\libSystem.IO.Ports.Native.dylib
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\unix\lib\net9.0\System.IO.Ports.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\bin\Debug\net9.0-windows\runtimes\win\lib\net9.0\System.IO.Ports.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.csproj.AssemblyReference.cache
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\MainWindow.baml
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\MainWindow.g.cs
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4_MarkupCompile.cache
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4.g.resources
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.GeneratedMSBuildEditorConfig.editorconfig
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.AssemblyInfoInputs.cache
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.AssemblyInfo.cs
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.csproj.CoreCompileInputs.cache
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.csproj.Up2Date
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\refint\TurzxV4.dll
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\TurzxV4.pdb
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\Turzx.genruntimeconfig.cache
+C:\TEMP\LAYERLING TEMP\Turzx_POC_v4\App\obj\Debug\net9.0-windows\ref\TurzxV4.dll

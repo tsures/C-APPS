@@ -1,0 +1,5 @@
+POC v4 source-only diagnostic build. Existing streaming and serial behavior retained.
+Open Turzx.sln in Visual Studio 2022 with .NET 9 SDK, or run:
+  dotnet publish App -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+Run publish\TurzxV4.exe. Test pattern first, then Benchmark.
+Eight tests compare synchronous and overlapped writes. Queue only pixel chunks within a frame; drain before next command. Stop takes effect at frame boundaries. Latency is host-observed submission-to-reap time, not hardware completion timestamp. On USB error reconnect before retrying. RAW_IO and CDC settings unchanged. No Windows compilation or hardware test performed in the authoring environment.

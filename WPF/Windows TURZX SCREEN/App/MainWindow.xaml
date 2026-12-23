@@ -1,0 +1,41 @@
+<Window x:Class="MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="TURZX  /  Desktop bridge v4" Width="630" Height="780" MinWidth="600" MinHeight="610" Background="#101B29" Foreground="#EBF2FA" FontFamily="Segoe UI" FontSize="15" WindowStartupLocation="CenterScreen">
+ <Window.Resources>
+  <Style TargetType="Button"><Setter Property="Padding" Value="12,9"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Background" Value="#DFE9F3"/></Style>
+  <Style TargetType="ComboBox"><Setter Property="Padding" Value="8,6"/></Style>
+ </Window.Resources>
+ <StackPanel Margin="26">
+  <TextBlock Foreground="#63DAC8" FontSize="12" FontWeight="Bold">TURZX    /    3.5″     •     REV A     /     POC 04    •    SERIAL + WINUSB</TextBlock>
+  <TextBlock FontSize="29" FontWeight="SemiBold" Margin="0,4,0,17">Desktop bridge v4</TextBlock>
+  <Grid x:Name="Options">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="130"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <TextBlock>Connection</TextBlock><TextBlock Grid.Column="1">Panel orientation</TextBlock>
+   <ComboBox Grid.Row="1" x:Name="Ports" Margin="0,6,12,18"/>
+   <ComboBox Grid.Row="1" Grid.Column="1" x:Name="Mode" SelectedIndex="3" Margin="0,6,0,18">
+    <ComboBoxItem>Portrait  •  320 × 480</ComboBoxItem><ComboBoxItem>Portrait flipped  •  320 × 480</ComboBoxItem>
+    <ComboBoxItem>Landscape  •  480 × 320</ComboBoxItem><ComboBoxItem>Landscape flipped  •  480 × 320</ComboBoxItem>
+   </ComboBox>
+   <TextBlock Grid.Row="2" Grid.ColumnSpan="2">Windows display to stream</TextBlock>
+   <DockPanel Grid.Row="3" Grid.ColumnSpan="2" Margin="0,6,0,20">
+    <Button DockPanel.Dock="Right" Margin="10,0,0,0" Click="Refresh">Refresh</Button><ComboBox x:Name="Displays"/>
+   </DockPanel>
+   <TextBlock Grid.Row="4" VerticalAlignment="Center" Margin="0,0,0,16">Update size</TextBlock>
+   <ComboBox x:Name="Strip" Grid.Row="4" Grid.Column="1" SelectedIndex="1" Margin="0,0,0,16">
+    <ComboBoxItem>8 rows  •  Cursor priority</ComboBoxItem>
+    <ComboBoxItem>16 rows  •  Balanced</ComboBoxItem>
+    <ComboBoxItem>32 rows  •  Larger transfers</ComboBoxItem>
+    <ComboBoxItem>64 rows  •  Largest transfers</ComboBoxItem>
+   </ComboBox>
+  </Grid>
+  <UniformGrid Columns="4">
+   <Button x:Name="Test" Click="Start">Test pattern</Button>
+   <Button x:Name="Bench" Margin="9,0,0,0" Click="Start">Benchmark</Button>
+   <Button x:Name="Stream" Click="Start" Background="#63DAC8" Margin="9,0">Stream</Button>
+   <Button x:Name="Stop" IsEnabled="False" Click="Halt">Stop</Button>
+  </UniformGrid>
+  <Border Background="#1D3044" Padding="14" CornerRadius="6" Margin="0,18,0,0">
+   <ScrollViewer MaxHeight="320" VerticalScrollBarVisibility="Auto"><TextBlock TextWrapping="Wrap" x:Name="Status" LineHeight="22"/></ScrollViewer>
+  </Border>
+ </StackPanel>
+</Window>

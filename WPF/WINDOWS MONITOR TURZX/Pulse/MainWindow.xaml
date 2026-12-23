@@ -1,0 +1,32 @@
+<Window x:Class="MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Pulse  /  TURZX" Width="920" Height="680" WindowStartupLocation="CenterScreen" Background="#090F1B" Foreground="#EBF4FF" FontFamily="Segoe UI" FontSize="14">
+<Window.Resources>
+<Style TargetType="Button"><Setter Property="Background" Value="#25354C"/><Setter Property="Foreground" Value="#EAF5FF"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="12,8"/><Setter Property="Margin" Value="0,4,6,4"/><Setter Property="Cursor" Value="Hand"/></Style>
+<Style TargetType="CheckBox"><Setter Property="Foreground" Value="#E4EDFC"/><Setter Property="Margin" Value="0,6"/></Style>
+<Style TargetType="ComboBox"><Setter Property="Margin" Value="0,4,6,7"/><Setter Property="Padding" Value="7,5"/></Style>
+<Style TargetType="TextBlock"><Setter Property="Foreground" Value="#ADC3DE"/></Style>
+</Window.Resources>
+<ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+<Grid Width="838" Margin="20" VerticalAlignment="Top">
+<Grid.ColumnDefinitions><ColumnDefinition Width="506"/><ColumnDefinition Width="28"/><ColumnDefinition Width="304"/></Grid.ColumnDefinitions>
+<StackPanel>
+<TextBlock FontSize="28" FontWeight="Bold" Foreground="#58EADA">PULSE</TextBlock>
+<TextBlock Margin="0,3,0,16">SYSTEM MONITOR     /     TURZX 3.5″     •     480 × 320</TextBlock>
+<Border Background="#223149" CornerRadius="10" Padding="13"><Image x:Name="Preview" Width="480" Height="320"/></Border>
+<DockPanel Margin="0,10"><Button Click="Back">‹ Previous</Button><Button Click="Forward">Next ›</Button><CheckBox x:Name="Play" VerticalAlignment="Center" HorizontalAlignment="Right">Auto rotate</CheckBox></DockPanel>
+<StackPanel Orientation="Horizontal"><Button x:Name="Usb" Click="Connect" Background="#55EAD3" Foreground="#06121F" FontWeight="Bold">Connect WinUSB</Button><CheckBox x:Name="Flip" VerticalAlignment="Center" Margin="14,0">Landscape flipped</CheckBox></StackPanel>
+<TextBlock x:Name="Status" Margin="0,8" TextWrapping="Wrap">Preview only</TextBlock>
+<TextBlock x:Name="Note" TextWrapping="Wrap" Foreground="#FFBA74"/>
+</StackPanel>
+<StackPanel Grid.Column="2">
+<TextBlock FontSize="21" FontWeight="SemiBold" Foreground="White" Margin="0,5,0,12">Display settings</TextBlock>
+<UniformGrid Columns="2"><TextBlock>Theme</TextBlock><TextBlock>Accent</TextBlock><ComboBox x:Name="Theme"/><ComboBox x:Name="Accent"/></UniformGrid>
+<TextBlock Margin="0,6,0,2">Overview metrics   /   left to right</TextBlock>
+<UniformGrid Columns="2"><ComboBox x:Name="One"/><ComboBox x:Name="Two"/><ComboBox x:Name="Three"/><ComboBox x:Name="Four"/></UniformGrid>
+<TextBlock Margin="0,6,0,2">Process ranking</TextBlock><ComboBox x:Name="Sort"/>
+<TextBlock Margin="0,8,0,4">Screen order   /   select to preview</TextBlock>
+<ListBox x:Name="Pages" Background="#142237" Foreground="White" BorderThickness="0" SelectionChanged="Choose" FontSize="15" Padding="4"/>
+<StackPanel Orientation="Horizontal"><Button Click="Up">Move up</Button><Button Click="Down">Down</Button><Button Click="Toggle" x:Name="ToggleButton">Hide</Button></StackPanel>
+<TextBlock Margin="0,10,0,3" x:Name="Duration"/>
+<Slider x:Name="Delay" Minimum="5" Maximum="120" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="DurationChanged"/>
+<TextBlock Margin="0,12,0,0">Changes save automatically on this PC.</TextBlock>
+</StackPanel></Grid></ScrollViewer></Window>

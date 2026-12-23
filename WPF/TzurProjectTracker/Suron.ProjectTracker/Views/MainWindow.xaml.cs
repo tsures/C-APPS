@@ -331,10 +331,51 @@ public partial class MainWindow : Window
         CloseProjectColumnFilter();
     }
 
+    private void ProjectCompletion_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: ProjectRecord project } checkBox) return;
+        var completed = checkBox.IsChecked == true;
+        checkBox.IsEnabled = false;
+        try
+        {
+            _repository.SetProjectCompleted(project.Id, completed);
+            _vm.Refresh();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.ProjectCompletion", $"projectId={project.Id}; completed={completed}", ex);
+            checkBox.IsChecked = project.IsCompleted;
+            MessageBox.Show(this, ex.Message, "שגיאה בשינוי סטטוס פרויקט", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { checkBox.IsEnabled = true; }
+        e.Handled = true;
+    }
+
+    private void TaskCompletion_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not CheckBox { DataContext: TaskRecord task } checkBox) return;
+        var completed = checkBox.IsChecked == true;
+        checkBox.IsEnabled = false;
+        try
+        {
+            _repository.SetTaskCompleted(task.Id, completed);
+            _vm.Refresh();
+        }
+        catch (Exception ex)
+        {
+            AppLog.Error("UI.TaskCompletion", $"taskId={task.Id}; completed={completed}", ex);
+            checkBox.IsChecked = task.IsCompleted;
+            MessageBox.Show(this, ex.Message, "שגיאה בשינוי סטטוס משימה", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally { checkBox.IsEnabled = true; }
+        e.Handled = true;
+    }
+
     private void ProjectsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (e.OriginalSource is DependencyObject source &&
             FindParent<System.Windows.Controls.Button>(source) is null &&
+            FindParent<System.Windows.Controls.CheckBox>(source) is null &&
             FindParent<System.Windows.Controls.DataGridRow>(source) is { DataContext: ProjectRecord project })
             OpenProjectEditor(project);
     }
@@ -343,6 +384,7 @@ public partial class MainWindow : Window
     {
         if (e.OriginalSource is DependencyObject source &&
             FindParent<System.Windows.Controls.Button>(source) is null &&
+            FindParent<System.Windows.Controls.CheckBox>(source) is null &&
             FindParent<System.Windows.Controls.DataGridRow>(source) is { DataContext: TaskRecord task })
             OpenTaskEditor(task);
     }

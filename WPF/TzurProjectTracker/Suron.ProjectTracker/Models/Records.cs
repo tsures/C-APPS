@@ -12,6 +12,7 @@ public sealed class ProjectRecord
     public string CustomerPartNumber { get; set; } = "";
     public double? Quantity { get; set; }
     public string Status { get; set; } = "חדש";
+    public bool IsCompleted => Status == TrackingRules.Completed;
     public string LastNote { get; set; } = "";
     public string CustomerOrderNumber { get; set; } = "";
     public string SuronOrderNumber { get; set; } = "";
@@ -48,6 +49,7 @@ public sealed class TaskRecord
     public string Title { get; set; } = "";
     public string AssignedTo { get; set; } = "";
     public string Status { get; set; } = TrackingRules.TaskStarted;
+    public bool IsCompleted => TrackingRules.IsTaskCompleted(Status);
     public string Priority { get; set; } = "בינונית";
     public DateTime? OpenDate { get; set; } = DateTime.Today;
     public DateTime? DueDate { get; set; }

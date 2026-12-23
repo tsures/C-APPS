@@ -14,7 +14,7 @@ assert 'private async void ExportPdf_Click' in code
 export = code.split('private async void ExportPdf_Click', 1)[1].split('private void AddTask_Click', 1)[0]
 assert '_project.Clone()' in export and 'QuantityBox.Text' in export
 assert 'includeAll: true' in export and 'GetTasks()' in export
-assert '_repository.SaveProject' not in export
+assert not re.search(r'_repository\.SaveProject\s*\(', export), 'Report export must not save project fields'
 assert 'SaveFileDialog' in export and 'Task.Run' in export and 'finally' in export
 repo = (app / 'Data/ProjectRepository.cs').read_text('utf8')
 assert 'GetProjectUpdates(long projectId, bool includeAll = false)' in repo

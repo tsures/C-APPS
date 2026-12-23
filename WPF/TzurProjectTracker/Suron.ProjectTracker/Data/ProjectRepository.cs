@@ -195,6 +195,7 @@ public sealed partial class ProjectRepository
             using var cmd = connection.CreateCommand();
             cmd.CommandText = "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; " + SqlSchema;
             cmd.ExecuteNonQuery();
+            InitializeOrderSchema(connection);
             operation.Complete("schema initialization finished");
         }
         catch (Exception ex)

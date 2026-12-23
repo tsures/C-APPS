@@ -39,6 +39,7 @@ public partial class ProjectEditorWindow : Window
         AppLog.Info("UI.ProjectEditor", $"Editor initialized; projectId={_project.Id}");
         DataContext = _project;
         ProjectContactsView.Configure(repository, _project.Id);
+        OrderLinesView.Configure(repository, _project.Id);
         if (existing == null)
         {
             ProjectHeader.Text = "פרויקט חדש";
@@ -48,7 +49,7 @@ public partial class ProjectEditorWindow : Window
         RefreshDetails();
         RefreshHierarchy();
         Loaded += (_, _) => AdjustFields();
-        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks || _isCreatingCalendarEvent || ProjectContactsView.IsChanging) e.Cancel = true; };
+        Closing += (_, e) => { if (_isExporting || _isUpdatingFileLinks || _isCreatingCalendarEvent || ProjectContactsView.IsChanging || OrderLinesView.IsChanging) e.Cancel = true; };
     }
 
     private void RefreshDetails()

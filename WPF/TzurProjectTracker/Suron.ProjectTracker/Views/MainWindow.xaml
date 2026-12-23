@@ -729,6 +729,18 @@
                                             Header="תאריך אספקה"
                                             HeaderTemplate="{StaticResource ProjectFilterHeader}"
                                             SortMemberPath="DeliveryDate" />
+                                        <DataGridTemplateColumn Width="80" Header="הושלם" CanUserSort="False">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              Focusable="True"
+                                                              AutomationProperties.Name="סמן פרויקט כהושלם או החזר לפעילות"
+                                                              ToolTip="סימון סוגר את הפרויקט; ביטול הסימון מחזיר לחדש"
+                                                              IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                              Click="ProjectCompletion_Click" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                         <DataGridTemplateColumn Width="82" CanUserSort="False" Header="">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
@@ -784,6 +796,10 @@
                                                             Foreground="{StaticResource Muted}"
                                                             Text="{Binding SuronPartNumber}" />
                                                         <TextBlock Margin="0,6,0,0" Text="{Binding Status}" />
+                                                        <CheckBox Margin="0,8,0,0" Content="הושלם"
+                                                                  IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                                  ToolTip="סימון סוגר את הפרויקט; ביטול מחזיר לחדש"
+                                                                  Click="ProjectCompletion_Click" />
                                                         <WrapPanel Margin="0,10,0,0">
                                                             <Border Margin="0,0,7,5" Style="{StaticResource ProjectRoleBadge}" ToolTip="{Binding MasterProjectLabel}">
                                                                 <TextBlock FontSize="11" FontWeight="SemiBold" Text="{Binding ProjectRole}" />
@@ -1004,6 +1020,18 @@
                                                 </DataTemplate>
                                             </DataGridTemplateColumn.CellTemplate>
                                         </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Width="80" Header="הושלם" CanUserSort="False">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                              Focusable="True"
+                                                              AutomationProperties.Name="סמן משימה כהושלם או החזר לפעילות"
+                                                              ToolTip="סימון סוגר את המשימה; ביטול הסימון מחזיר להתחלה"
+                                                              IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                              Click="TaskCompletion_Click" />
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
                                         <DataGridTemplateColumn Width="145" Header="">
                                             <DataGridTemplateColumn.CellTemplate>
                                                 <DataTemplate>
@@ -1066,6 +1094,10 @@
                                                                 Foreground="{StaticResource Muted}"
                                                                 Text="{Binding DueDateText}" />
                                                         </WrapPanel>
+                                                        <CheckBox Margin="0,7,0,7" Content="הושלם"
+                                                                  IsChecked="{Binding IsCompleted, Mode=OneWay}"
+                                                                  ToolTip="סימון מסיים את המשימה; ביטול מחזיר להתחלה"
+                                                                  Click="TaskCompletion_Click" />
                                                         <StackPanel Orientation="Horizontal">
                                                             <Button
                                                                 Margin="0,0,8,0"
